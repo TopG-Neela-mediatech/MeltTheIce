@@ -10,6 +10,7 @@ namespace tmkoc.melttheice
     /// constant speed, sub-stepped so it never tunnels, walls on both sides and a ceiling, solids from
     /// IceField, and a paddle whose contact point sets the rebound angle (centre = straight up, edge = 60 deg).
     /// </summary>
+    [DefaultExecutionOrder(50)] // after PaddleController, so each frame tests the ball against the paddle's new position
     public class BallController : MonoBehaviour
     {
         public enum State { Hidden, Held, Flying, Frozen }
@@ -121,24 +122,37 @@ namespace tmkoc.melttheice
             if (p.x + radius > half) { p.x = half - radius; if (velocity.x > 0) { velocity.x = -velocity.x; Tap(); } }
             if (p.y + radius > ceilingY) { p.y = ceilingY - radius; if (velocity.y > 0) { velocity.y = -velocity.y; Tap(); } }
 
-            // Paddle: only from above, while the ball is coming down.
-            float top = paddle.TopY;
-            if (velocity.y < 0f && prev.y - radius >= top - 4f && p.y - radius <= top)
+            // Paddle (a pill shape). Tested every sub-step against where the paddle is NOW, from any direction, so a
+            // paddle that slides under the ball a moment late, swipes in from the side or meets it on the very end
+            // still bounces it - the ball can never pass through the paddle.
+            float top = paddle.TopY, capR = paddle.HalfHeight, py = paddle.Y;
+            float dxp = p.x - paddle.X;
+            float seg = Mathf.Max(0f, paddle.HalfWidth - capR);
+            Vector2 toBall = new Vector2(dxp - Mathf.Clamp(dxp, -seg, seg), p.y - py);
+            float dist = toBall.magnitude;
+            bool overlapping = dist < capR + radius;
+            bool crossingTop = p.y - radius >= top - 12f && Mathf.Abs(dxp) <= paddle.HalfWidth + paddle.CatchMargin + radius * 0.5f;
+            bool notPast = Mathf.Max(prev.y, p.y) >= py - capR;   // centre not yet below the paddle's bottom edge
+            if (velocity.y < 0f && p.y - radius <= top && notPast && (crossingTop || overlapping))
             {
-                float reach = paddle.HalfWidth + paddle.CatchMargin + radius * 0.5f;
-                float dx = p.x - paddle.X;
-                if (Mathf.Abs(dx) <= reach)
-                {
-                    float offset = Mathf.Clamp(dx / paddle.HalfWidth, -1f, 1f);
-                    float a = offset * maxPaddleAngle * Mathf.Deg2Rad;
-                    velocity = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * speed;
-                    p.y = top + radius;
-                    lastPaddleTime = Time.time;
-                    GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.PaddleBounce);
-                    paddle.Rect.DOKill(true);
-                    paddle.Rect.DOPunchScale(new Vector3(0.04f, -0.12f, 0f), 0.2f, 6, 0.6f);
-                    OnPaddleHit?.Invoke(offset);
-                }
+                float offset = Mathf.Clamp(dxp / paddle.HalfWidth, -1f, 1f);
+                float a = offset * maxPaddleAngle * Mathf.Deg2Rad;
+                velocity = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * speed;
+                p.y = top + radius;
+                lastPaddleTime = Time.time;
+                GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.PaddleBounce);
+                paddle.Rect.DOKill(true);
+                paddle.Rect.DOPunchScale(new Vector3(0.04f, -0.12f, 0f), 0.2f, 6, 0.6f);
+                OnPaddleHit?.Invoke(offset);
+            }
+            else if (overlapping)
+            {
+                // Already past the paddle (or just bounced and the paddle swept into it): push it out, never through.
+                Vector2 n = dist > 1e-3f ? toBall / dist : (dxp >= 0f ? Vector2.right : Vector2.left);
+                p += n * (capR + radius - dist + 0.05f);
+                float vn = Vector2.Dot(velocity, n);
+                if (vn < 0f) velocity -= 2f * vn * n;
+                p.x = Mathf.Clamp(p.x, -half + radius, half - radius);
             }
 
             // Solids: resolve the deepest contact this step (others are handled next step).

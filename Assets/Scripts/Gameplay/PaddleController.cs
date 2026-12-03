@@ -24,6 +24,7 @@ namespace tmkoc.melttheice
         public float Y => paddle.anchoredPosition.y;
         public float HalfWidth => paddle.rect.width * 0.5f;
         public float TopY => Y + paddleHeight * 0.5f;
+        public float HalfHeight => paddleHeight * 0.5f;
         public float CatchMargin => catchMargin;
         public float FieldHalfWidth => fieldHalfWidth;
         public RectTransform Rect => paddle;
