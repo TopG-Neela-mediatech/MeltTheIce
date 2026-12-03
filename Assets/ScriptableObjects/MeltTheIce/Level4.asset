@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be7a7af6ee184d4fa5fab8434563395, type: 3}
+  m_Name: Level4
+  m_EditorClassIdentifier: 
+  toy: 0
+  ballSpeed: 680
+  paddleWidth: 340
+  catchMargin: 24
+  launchSpread: 18
+  ice:
+  - pos: {x: -400, y: 336}
+    size: {x: 150, y: 120}
+    thick: 0
+    onFrame: 0
+    rear: 0
+  - pos: {x: -250, y: 336}
+    size: {x: 150, y: 120}
+    thick: 0
+    onFrame: 0
+    rear: 0
+  - pos: {x: 250, y: 336}
+    size: {x: 150, y: 120}
+    thick: 1
+    onFrame: 0
+    rear: 0
+  - pos: {x: 400, y: 336}
+    size: {x: 150, y: 120}
+    thick: 1
+    onFrame: 0
+    rear: 0
+  bumpers:
+  - pos: {x: 0, y: 20}
+    length: 440
+    thickness: 130
+    angle: 0
+    moveRange: 0
+    movePeriod: 7
+    phase: 0
+  walls: []
+  switches: []
+  latches: []
+  frameMoves: 0
+  framePos: {x: 0, y: 330}
+  frameRange: 100
+  framePeriod: 7
+  hasDivider: 0
+  dividerY: 255
+  timeLimit: 0
+  medalTitle: 
+  introFocus: 4

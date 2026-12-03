@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc466f932e1365446b2a41087e8c80c9, type: 3}
+  m_Name: MeltTheIceStory
+  m_EditorClassIdentifier: 
+  slides:
+  - backgroundSprite: {fileID: 21300000, guid: 4af22f42d77899240ab88df5773a9383, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: a435d8dc5d918bb49b2afb82fde6505d, type: 3}
+    captionText: Tappu winds up his toy penguin. Waddle, waddle! It walks into Iyer's
+      cold chamber.
+    displayDuration: 4
+    transitionIn: 0
+    transitionOut: 1
+    narrationClip: {fileID: 0}
+    slideEnterSFX: {fileID: 0}
+  - backgroundSprite: {fileID: 21300000, guid: 4af22f42d77899240ab88df5773a9383, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 44e6b91abfc3f02468b837280d76a323, type: 3}
+    captionText: Oh no! The cooling machine freezes the path. The penguin waits safely
+      up high.
+    displayDuration: 4
+    transitionIn: 0
+    transitionOut: 1
+    narrationClip: {fileID: 0}
+    slideEnterSFX: {fileID: 0}
+  - backgroundSprite: {fileID: 21300000, guid: 4af22f42d77899240ab88df5773a9383, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 0276a7ecd8650204cbe190f25dcce5fb, type: 3}
+    captionText: Iyer brings his toy warming machine. It shoots a warm orange ball!
+    displayDuration: 4
+    transitionIn: 0
+    transitionOut: 1
+    narrationClip: {fileID: 0}
+    slideEnterSFX: {fileID: 0}
+  - backgroundSprite: {fileID: 21300000, guid: 4af22f42d77899240ab88df5773a9383, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 05f4082589c585f45a9394ead4f8cfd7, type: 3}
+    captionText: Slide the paddle to bounce the warm ball into the ice. Let's melt
+      it and rescue the toys!
+    displayDuration: 4
+    transitionIn: 0
+    transitionOut: 1
+    narrationClip: {fileID: 0}
+    slideEnterSFX: {fileID: 0}
+  isSkippable: 1
+  storyBGM: {fileID: 0}
+  bgmVolume: 0.7
