@@ -21,23 +21,6 @@ MonoBehaviour:
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 0276a7ecd8650204cbe190f25dcce5fb, type: 3}
-    captionText: Iyer switches off the cooling machine. No more frozen toys!
-    displayDuration: 4
-    transitionIn: 0
-    transitionOut: 1
-    narrationClip: {fileID: 0}
-    slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 5192b6b23cd95a14eb25629b4f5c4178, type: 3}
-    captionText: Thank you for melting the ice, little hero! Come back and play again
-      soon!
-    displayDuration: 4
-    transitionIn: 0
-    transitionOut: 1
-    narrationClip: {fileID: 0}
-    slideEnterSFX: {fileID: 0}
   isSkippable: 1
   storyBGM: {fileID: 0}
   bgmVolume: 0.7

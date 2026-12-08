@@ -365,7 +365,6 @@ namespace tmkoc.melttheice
             s.rect.DOKill(true);
             s.rect.localScale = Vector3.one;
             s.rect.DOPunchScale(Vector3.one * 0.2f, 0.4f, 6);
-            GameManager.Instance.SoundManager.PlaySwitchOn();
             OnSwitchChanged?.Invoke(s);
             AfterProgress();
         }

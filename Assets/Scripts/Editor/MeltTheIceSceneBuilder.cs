@@ -380,21 +380,19 @@ namespace tmkoc.melttheice.EditorTools
             return levels;
         }
 
-        // Captions match the voice lines slide1-4 / outro1-3 in AudioXL (Docs/Tools/make_audio_script.py).
+        // Captions match the voice lines slide1-4 / outro1 in AudioXL (Docs/Tools/make_audio_script.py).
         private static StoryData BuildStory() => BuildStoryData("MeltTheIceStory", new (string, string)[]
         {
-            (Art + "Penguin.png", "Look! Tappu's toy penguin goes waddle, waddle, right into the ice palace!"),
-            (IceArt, "Oh no! Brrr! The cooling machine froze all the toys behind an ice door!"),
-            (Reused + "Iyer.png", "Iyer has a warming machine. It shoots a hot, glowing lava ball!"),
-            (BallArt, "Slide the paddle and bounce the lava ball into the ice. Let's melt it and save the toys!"),
+            (Art + "Penguin.png", "Look! Tappu's penguin waddles into the ice palace!"),
+            (IceArt, "Oh no! The cooling machine froze all the toys!"),
+            (Reused + "Iyer.png", "Iyer's warming machine shoots a hot lava ball!"),
+            (BallArt, "Bounce the lava ball and melt the ice!"),
         });
 
         // Ending story: after the last rescue, before the game-end panel.
         private static StoryData BuildOutro() => BuildStoryData("MeltTheIceOutro", new (string, string)[]
         {
             (Art + "Penguin.png", "Hooray! The penguin, Teddy, the yoyo and the rocket are all free!"),
-            (Reused + "Iyer.png", "Iyer switches off the cooling machine. No more frozen toys!"),
-            (Art + "Teddy.png", "Thank you for melting the ice, little hero! Come back and play again soon!"),
         });
 
         private static StoryData BuildStoryData(string assetName, (string fg, string caption)[] slides)
@@ -424,7 +422,7 @@ namespace tmkoc.melttheice.EditorTools
         {
             public RectTransform playArea, hud, fieldLayer, dropletLayer, cueLayer, rescueLayer;
             public RectTransform paddle, ball, ballArt, ballTrail, toyHome, toyLanding, gate, hand;
-            public Image toy, dotTemplate, edgeGlow, starTemplate, portrait, ballGlow, ballOuterGlow, ballCore;
+            public Image toy, dotTemplate, edgeGlow, starTemplate, portrait, ballGlow, ballCore;
             public RectTransform starParent;
             public PaddleDragHandle dragHandle; public ProgressPanel progress;
             public CanvasGroup medalPanel; public RectTransform medal, medalRays, medalTitleRoot; public TextMeshProUGUI medalTitle;
@@ -508,12 +506,8 @@ namespace tmkoc.melttheice.EditorTools
             r.paddleFxLayer = Stretch(Node("PaddleHitFx", r.playArea));
             r.paddleFx = r.paddleFxLayer.gameObject.AddComponent<PaddleHitFx>();
             r.ball = Node("Ball", r.playArea, new Vector2(0, PaddlePlayY + PaddleH * 0.5f + BallR), new Vector2(BallR * 2f, BallR * 2f));
-            // Flame tongues: pivot at the widest part of the teardrop so the ball sits in the flame's round base.
-            Sprite flame = S(Gen + "flame.png");
-            r.ballOuterGlow = Img("FlameOuter", r.ball, flame, Vector2.zero, new Vector2(BallR * 2.9f, BallR * 4.35f));
-            r.ballOuterGlow.rectTransform.pivot = new Vector2(0.5f, 0.3f);
-            r.ballGlow = Img("FlameInner", r.ball, flame, Vector2.zero, new Vector2(BallR * 2.2f, BallR * 3.3f));
-            r.ballGlow.rectTransform.pivot = new Vector2(0.5f, 0.3f);
+            // Soft orange glow around the ball (tinted and pulsed in BallFx).
+            r.ballGlow = Img("Glow", r.ball, S(Gen + "lava_glow.png"), Vector2.zero, new Vector2(BallR * 4f, BallR * 4f));
             r.ballCore = Img("Core", r.ball, S(Gen + "lava_glow.png"), Vector2.zero, new Vector2(BallR * 2.8f, BallR * 2.8f));
             r.ballArt = Img("Art", r.ball, S(BallArt), Vector2.zero, new Vector2(BallR * 2f, BallR * 2f)).rectTransform;
         }
@@ -798,7 +792,7 @@ namespace tmkoc.melttheice.EditorTools
                 ("cueLayer", r.cueLayer), ("dotTemplate", r.dotTemplate), ("edgeGlow", r.edgeGlow));
 
             r.ballFx = r.ball.gameObject.AddComponent<BallFx>();
-            Bind(r.ballFx, ("ball", r.ballCtrl), ("art", r.ballArt), ("flameInner", r.ballGlow), ("flameOuter", r.ballOuterGlow), ("core", r.ballCore), ("trailLayer", r.ballTrail), ("flameSprite", S(Gen + "glow.png"))   /* trail embers: soft round glows that blend into a smooth streak */);
+            Bind(r.ballFx, ("ball", r.ballCtrl), ("art", r.ballArt), ("glow", r.ballGlow), ("core", r.ballCore), ("trailLayer", r.ballTrail), ("flameSprite", S(Gen + "glow.png"))   /* trail embers: soft round glows that blend into a smooth streak */);
 
             Bind(r.paddleFx, ("ball", r.ballCtrl), ("paddle", r.paddleCtrl), ("sparkSprite", S(Gen + "snowflake.png")), ("ringSprite", S(Gen + "ring.png")));
 

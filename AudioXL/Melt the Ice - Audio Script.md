@@ -32,7 +32,7 @@ MainCanvas                 Canvas + CanvasScaler (1080x1920, match width) + TabS
     Paddle                 stone paddle
     BallTrail, PaddleHitFx ember trail; PaddleHitFx = paddle + side-wall hit: ring + glow flash + spark burst
                            (haptic on the paddle); ceiling bounce: small icy puff
-    Ball                   FlameOuter + FlameInner (upright, gentle flicker) + Core + Art (rolling lava ball), BallFx
+    Ball                   Glow (soft orange, breathing) + Core + Art (rolling lava ball), BallFx; fire-trail embers in BallTrail
     CueLayer               aim dots + paddle edge glow
     RescueLayer/ToyLanding where the freed toy hops to
     StarBurst, TutorialHand (level 1 start + after 10 s idle: the hand drags one faint paddle+ball silhouette out from
@@ -69,11 +69,11 @@ Scripts
 | `sfxData` (`SfxType` + clip + volume) | The sound-effect clips, set in the Inspector. A type can have several clips; one is picked at random, never the same twice in a row. The same SFX never stacks inside 60 ms. |
 
 - **Voice lines** play through `RuntimeAudioLoader.Instance.PlayRuntimeAudio(key)`. A new line stops the one before it. Every voice method returns the clip length (or -1 if the key is missing) and the game carries on silently.
-- **Low-priority lines** (`melt*`, `thick*`, `miss*`, `aimcue*`) are skipped if another line is already playing, so they never cut an intro, switch or rescue line.
-- **Throttled lines:** `melt*` on the 1st melt, then every 2nd, never within 5 s. `thick*` every 2nd, 6 s. `miss*` every 2nd, 8 s. `aimcue*` at most every 12 s. `latch*` at most every 3 s. The SFX plays every time.
-- **Merged lines:** the ice door melting and the freed toy are one line (`rescue_*`), and each level's story beat + objective is one line (`levelintroN`), because a new line would cut the previous one.
+- **Low-priority lines** (`melt*`, `thick*`, `miss*`, `aimcue*`) are skipped if another line is already playing, so they never cut an intro, door or switch line.
+- **Throttled lines:** `melt*` on the 1st melt, then every 2nd, never within 5 s. `thick*` every 2nd, 6 s. `miss*` every 2nd, 8 s. `aimcue*` at most every 12 s. `latch1` at most every 3 s. The SFX plays every time.
+- **Merged lines:** each level's story beat + objective is one short line (`levelintroN`), because a new line would cut the previous one. The rescue itself has no voice line (SFX + confetti only); `levelwin*` plays as the win pop-up opens.
 - **Story slides** (opening `slide*` and ending `outro*`) use the returned length to time each slide (minimum 3 s). Their captions are the same text as the lines.
-- **Random sets** (`melt*`, `thick*`, `miss*`, `levelwin*`, `levellose*`, `aimcue*`, `latch*`, `switchon*`) never play the same line twice in a row.
+- **Random sets** (`melt*`, `thick*`, `miss*`, `levelwin*`, `levellose*`, `aimcue*`) never play the same line twice in a row.
 
 ---
 
@@ -88,25 +88,25 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 
 | Key | Line | Emotion |
 |---|---|---|
-| `slide1` | "Look! Tappu's toy penguin goes waddle, waddle, right into the ice palace!" | Cheerful |
-| `slide2` | "Oh no! Brrr! The cooling machine froze all the toys behind an ice door!" | Informative |
-| `slide3` | "Iyer has a warming machine. It shoots a hot, glowing lava ball!" | Excited |
-| `slide4` | "Slide the paddle and bounce the lava ball into the ice. Let's melt it and save the toys!" | Encouraging |
+| `slide1` | "Look! Tappu's penguin waddles into the ice palace!" | Cheerful |
+| `slide2` | "Oh no! The cooling machine froze all the toys!" | Informative |
+| `slide3` | "Iyer's warming machine shoots a hot lava ball!" | Excited |
+| `slide4` | "Bounce the lava ball and melt the ice!" | Encouraging |
 
 ### Level intros (toy + objective in one line, never a level number; toys: penguin, teddy, yoyo, rocket, penguin, teddy, rocket, yoyo, teddy, penguin)
 
 | Key | Line | Emotion |
 |---|---|---|
-| `levelintro1` | "The penguin is frozen behind the ice door. Slide the paddle to send the lava ball up, and bounce it back to melt the ice!" | Encouraging |
-| `levelintro2` | "Teddy is stuck! Ice holds both latches shut. Catch the ball near the edge of the paddle to send it to the sides!" | Informative |
-| `levelintro3` | "Free the yoyo! This ice is thick. Hit each block two times to melt it." | Informative |
-| `levelintro4` | "The rocket is waiting! A rock is in the way. Bounce the ball past it, or let it bounce off the rock into the ice!" | Encouraging |
-| `levelintro5` | "The penguin is back! Watch the moving rock and send the ball up the open side." | Excited |
-| `levelintro6` | "Teddy is behind moving ice. Aim where the ice is going to be!" | Excited |
-| `levelintro7` | "The rocket is behind two frozen doors. Melt the front ice first, then the thick ice behind it." | Cheerful |
-| `levelintro8` | "The yoyo is stuck between sloping rocks. Use them to bounce the ball into each side pocket!" | Informative |
-| `levelintro9` | "Ice covers two switches. Melt the ice, then hit each switch until it turns green, and Teddy is free!" | Informative |
-| `levelintro10` | "The penguin is the last toy! The ice is moving. Watch it, then aim!" | Excited |
+| `levelintro1` | "The penguin is frozen! Bounce the ball to melt the ice." | Encouraging |
+| `levelintro2` | "Free Teddy! Use the paddle's edge to aim at the sides." | Informative |
+| `levelintro3` | "Thick ice! Hit each block two times." | Informative |
+| `levelintro4` | "Free the rocket! Bounce the ball past the rock." | Encouraging |
+| `levelintro5` | "Watch the moving rock, and aim for the open side!" | Excited |
+| `levelintro6` | "The ice is moving. Aim where it's going!" | Excited |
+| `levelintro7` | "Melt the front ice first, then the thick ice!" | Cheerful |
+| `levelintro8` | "Bounce off the sloping rocks into the side pockets!" | Informative |
+| `levelintro9` | "Melt the ice, then hit the switches till they turn green!" | Informative |
+| `levelintro10` | "The last toy! Watch the moving ice, then aim!" | Excited |
 
 ### First catch
 
@@ -123,7 +123,6 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | `melt3` | "Hot lava melts cold ice. Well done!" | Encouraging |
 | `melt4` | "Whoosh! Another ice block is gone!" | Excited |
 | `melt5` | "Great shot! Keep melting!" | Encouraging |
-| `melt6` | "Pop! Bye-bye, ice!" | Cheerful |
 
 ### Ball hits thick ice (it shrinks)
 
@@ -137,10 +136,10 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 
 | Key | Line | Emotion |
 |---|---|---|
-| `miss1` | "Oops! The ball fell down. It's coming back, try again!" | Encouraging |
-| `miss2` | "Don't worry! Keep your eyes on the ball." | Encouraging |
-| `miss3` | "Oh, so close! Slide the paddle under the ball." | Encouraging |
-| `miss4` | "Uh-oh! You lost a heart. You can do it!" | Encouraging |
+| `miss1` | "Oops! The ball fell down. Try again!" | Encouraging |
+| `miss2` | "Oops! Try again! Keep your eyes on the ball." | Encouraging |
+| `miss3` | "Oh, so close! Slide the paddle under the ball to not let it fall." | Encouraging |
+| `miss4` | "Uh-oh! You lost a chance. You can do it!" | Encouraging |
 
 ### Aim hint (3 catches in a row with no useful hit) - one picked at random
 
@@ -154,20 +153,8 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | Key | Line | Emotion |
 |---|---|---|
 | `latch1` | "Click! A latch is open." | Cheerful |
-| `latch2` | "One latch done!" | Cheerful |
 | `divideropen` | "The first door is open! Now melt the thick ice behind it." | Excited |
 | `switchexposed` | "The switch is free! Now hit it with the ball." | Excited |
-| `switchon1` | "Click! The switch is green." | Cheerful |
-| `switchon2` | "Yes! That switch is on." | Cheerful |
-
-### Rescues (the ice door melts + the toy is freed, in one line)
-
-| Key | Line | Emotion |
-|---|---|---|
-| `rescue_penguin` | "The ice door melts! The penguin waddles out and does its wind-up dance!" | Excited |
-| `rescue_teddy` | "Teddy is free! Sonu gives Teddy a big hug." | Cheerful |
-| `rescue_rocket` | "The rocket is free! Three, two, one, whoosh!" | Excited |
-| `rescue_yoyo` | "The yoyo is free! Up and down, up and down!" | Cheerful |
 
 ### Level won (as the win pop-up opens, after the rescue) - one picked at random
 
@@ -191,15 +178,13 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | Key | Line | Emotion |
 |---|---|---|
 | `medal_toyrescue` | "You saved five toys! Here is your Toy Rescue medal!" | Excited |
-| `medal_champion` | "All the toys are free! You are the Workshop Rescue Champion!" | Excited |
+| `medal_champion` | "Yayyy! All the toys have been freed!" | Excited |
 
-### Ending story (after the last rescue; the slide captions in the builder's BuildOutro() are the same text)
+### Ending story (after the last rescue; the slide caption in the builder's BuildOutro() is the same text)
 
 | Key | Line | Emotion |
 |---|---|---|
 | `outro1` | "Hooray! The penguin, Teddy, the yoyo and the rocket are all free!" | Excited |
-| `outro2` | "Iyer switches off the cooling machine. No more frozen toys!" | Cheerful |
-| `outro3` | "Thank you for melting the ice, little hero! Come back and play again soon!" | Cheerful |
 
 <!-- voice-script:end -->
 
@@ -212,20 +197,18 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | `slide1`-`slide4` | Opening story, first launch only: Tappu's penguin walks in, the toys freeze, Iyer's warming machine, how to play | `StoryController` -> `SoundManager.PlayIntroSlide(i)` |
 | `levelintro1`-`levelintro10` | Start of each level (indexed by level). | `MeltMissionController.IntroRoutine` -> `PlayLevelIntro(index)` |
 | `firstcatch` | First paddle catch of the first level | `MeltMissionController.OnPaddleHit` -> `PlayFirstCatch()` |
-| `melt1`-`melt6` | The ball hits an ice block and it melts away (random, never the same twice in a row; throttled, only if quiet) | `IceField.HitIce` -> `PlayMelt()` |
+| `melt1`-`melt5` | The ball hits an ice block and it melts away (random, never the same twice in a row; throttled, only if quiet) | `IceField.HitIce` -> `PlayMelt()` |
 | `thick1`-`thick3` | First hit on thick ice (it shrinks to one layer) | `IceField.HitIce` -> `PlayThickHit()` |
 | `miss1`-`miss4` | The ball falls past the paddle and drops off the bottom of the screen: one heart is lost and the ball comes back (throttled) | `MeltMissionController.OnMiss` -> `PlayMiss()` |
 | `levellose1`-`levellose3` | Level lost: the last heart is gone and the shared retry pop-up opens ("Oh no! Let's try rescuing the toy again!", random) | `MeltMissionController.OnMiss` -> `PlayOutOfLives()` |
 | `aimcue1`, `aimcue2` | 3 catches in a row with no useful hit: the dotted aim line + paddle-edge glow appear | `AssistController.ShowCue` -> `PlayAimCue()` |
-| `latch1`, `latch2` | A side latch slides open (levels 2, 8, 9) | `IceField.UpdateLatches` -> `PlayLatchOpen()` |
+| `latch1` | A side latch slides open (levels 2, 8, 9) | `IceField.UpdateLatches` -> `PlayLatchOpen()` |
 | `divideropen` | Level 7: front ice melted, the divider slides away (the ball pauses) | `MeltMissionController.DividerRoutine` -> `PlayDividerOpen()` |
 | `switchexposed` | Level 9: a switch's ice cover melts | `IceField.HitIce` -> `PlaySwitchExposed()` |
-| `switchon1`, `switchon2` | Level 9: the ball hits an exposed switch and it turns green | `IceField.HitSwitch` -> `PlaySwitchOn()` |
-| `rescue_penguin`, `rescue_teddy`, `rescue_yoyo`, `rescue_rocket` | End of each level: confetti, the ice door melts and that level's toy hops out (order: penguin, teddy, yoyo, rocket, penguin, teddy, rocket, yoyo, teddy, penguin) | `RescueSequence.Play` -> `PlayRescue(toy)` |
 | `medal_toyrescue` | After the level 5 rescue, with the Toy Rescue medal | `RescueSequence.ShowMedal` -> `PlayMedal(false)` |
 | `medal_champion` | After the level 10 rescue, with the Workshop Rescue Champion medal | `RescueSequence.ShowMedal` -> `PlayMedal(true)` |
 | `levelwin1`-`levelwin4` | Level won, as the win pop-up opens after the rescue ("Yay! You rescued the toy!", random). Not after the last level (the ending story plays instead) | `LevelManager.OnLevelWin` -> `PlayLevelWin()` |
-| `outro1`-`outro3` | Ending story after the last rescue: all toys free, Iyer switches off the cooling machine, thank you. Then the game-end panel | `LevelManager.OnLevelWin` -> `StoryController.PlayOutro` -> `PlayOutroSlide(i)` |
+| `outro1` | Ending story (one slide) after the last rescue: all the toys are free. Then the game-end panel | `LevelManager.OnLevelWin` -> `StoryController.PlayOutro` -> `PlayOutroSlide(i)` |
 | (shared) times-up | Only if a level is given a `timeLimit` (none are by design) | `LevelManager.TimerRoutine` -> `PlayTimeUp()` |
 
 ---
@@ -253,7 +236,6 @@ melt2
 melt3
 melt4
 melt5
-melt6
 thick1
 thick2
 thick3
@@ -264,15 +246,8 @@ miss4
 aimcue1
 aimcue2
 latch1
-latch2
 divideropen
 switchexposed
-switchon1
-switchon2
-rescue_penguin
-rescue_teddy
-rescue_rocket
-rescue_yoyo
 levelwin1
 levelwin2
 levelwin3
@@ -283,8 +258,6 @@ levellose3
 medal_toyrescue
 medal_champion
 outro1
-outro2
-outro3
 ```
 
 ---

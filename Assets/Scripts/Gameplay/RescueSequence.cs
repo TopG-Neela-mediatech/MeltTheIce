@@ -103,7 +103,6 @@ namespace tmkoc.melttheice
             Vector3 world = t.position;
             t.SetParent(toyLanding.parent, true);
             t.position = world;
-            float line = sound.PlayRescue(type);
             Sequence hop = DOTween.Sequence();
             hop.Append(t.DOJumpAnchorPos(toyLanding.anchoredPosition, 160f, 1, 0.9f).SetEase(Ease.OutQuad));
             hop.Join(t.DOScale(1.35f, 0.9f));
@@ -121,8 +120,7 @@ namespace tmkoc.melttheice
             dance.SetLoops(2);
             yield return dance.WaitForCompletion();
 
-            float wait = Mathf.Max(0.8f, line - 1.6f);
-            yield return new WaitForSeconds(Mathf.Min(wait, 5f));
+            yield return new WaitForSeconds(0.8f);
         }
 
         private void Burst(Vector2 at, int count)
