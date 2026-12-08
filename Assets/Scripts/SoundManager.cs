@@ -153,6 +153,7 @@ namespace tmkoc.melttheice
                 case ToyType.Drum: return audioMapper.rescueDrum;
                 case ToyType.Robot: return audioMapper.rescueRobot;
                 case ToyType.Rocket: return audioMapper.rescueRocket;
+                case ToyType.Yoyo: return audioMapper.rescueYoyo;
                 default: return null;
             }
         }
@@ -180,6 +181,7 @@ namespace tmkoc.melttheice
         public string rescueDrum = "rescue_drum";
         public string rescueRobot = "rescue_robot";
         public string rescueRocket = "rescue_rocket";
+        public string rescueYoyo = "rescue_yoyo";
         public string medalToyRescue = "medal_toyrescue";
         public string medalChampion = "medal_champion";
     }

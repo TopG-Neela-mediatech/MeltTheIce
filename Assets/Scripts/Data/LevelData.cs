@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace tmkoc.melttheice
 {
-    public enum ToyType { Penguin, RaceCar, Teddy, Drum, Robot, Rocket }
+    public enum ToyType { Penguin, RaceCar, Teddy, Drum, Robot, Rocket, Yoyo }
 
     // The new skill each level introduces; highlighted while the level intro line plays.
     public enum IntroFocus { None, Catch, SideTargets, ThickIce, FixedBumper, MovingBumper, MovingIce, TwoLayers, AngledBumpers, Switches, Combined }
@@ -16,7 +16,7 @@ namespace tmkoc.melttheice
         public Vector2 size = new Vector2(170f, 120f);
         [Tooltip("Thick ice needs two hits; the first leaves a smaller, partly melted block.")]
         public bool thick;
-        [Tooltip("Rides on the moving ice frame (levels 6 and 10). pos is then relative to the frame.")]
+        [Tooltip("Rides on the moving ice frame. pos is then relative to the frame.")]
         public bool onFrame;
         [Tooltip("Behind the divider (level 7): reachable only after the front layer melts.")]
         public bool rear;

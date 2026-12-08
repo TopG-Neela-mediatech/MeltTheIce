@@ -178,6 +178,7 @@ namespace tmkoc.melttheice
                     if (!lastHit.TryGetValue(best, out float t) || Time.time - t > 0.08f)
                     {
                         lastHit[best] = Time.time;
+                        field.LastContact = p - bestN * radius;
                         GameManager.Instance.SoundManager.PlaySFX(best.sfx);
                         best.onHit?.Invoke();
                         OnShapeHit?.Invoke(best);

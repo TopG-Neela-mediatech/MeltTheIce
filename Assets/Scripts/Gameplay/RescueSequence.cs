@@ -7,15 +7,17 @@ using UnityEngine.UI;
 namespace tmkoc.melttheice
 {
     /// <summary>
-    /// The toy waiting in the upper alcove, the gate below it, and the rescue: the gate opens, the freed toy hops down
-    /// into the workshop and does its wind-up dance with a star burst. Levels 5 and 10 then show a medal.
+    /// The toy waiting in the ice arch behind a frozen door, and the rescue: the ice door melts away, the freed toy hops
+    /// down into the play field and does its wind-up dance with a star burst. Levels 5 and 10 then show a medal.
     /// </summary>
     public class RescueSequence : MonoBehaviour
     {
         [SerializeField] private Image toy;
         [SerializeField] private RectTransform toyHome;
         [SerializeField] private RectTransform toyLanding;
+        [Tooltip("The frozen door in front of the toy (melts on rescue).")]
         [SerializeField] private RectTransform gate;
+        [Tooltip("Optional lock on the door.")]
         [SerializeField] private RectTransform lockIcon;
         [Tooltip("Indexed by ToyType.")]
         [SerializeField] private Sprite[] toySprites;
@@ -33,17 +35,21 @@ namespace tmkoc.melttheice
         [SerializeField] private RectTransform medalTitleRoot;
         [SerializeField] private TextMeshProUGUI medalTitle;
 
-        private Vector2 gateHome;
+        private Vector2 gateHome, gateSize;
+        private float gateAlpha = 1f;
         private bool gateHomeSet;
+        private Graphic GateGraphic => gate.GetComponent<Graphic>();
 
         public Sprite ToySprite(ToyType type) => toySprites != null && (int)type < toySprites.Length ? toySprites[(int)type] : null;
 
         public void ResetScene(LevelData data)
         {
-            if (!gateHomeSet) { gateHome = gate.anchoredPosition; gateHomeSet = true; }
+            if (!gateHomeSet) { gateHome = gate.anchoredPosition; gateSize = gate.sizeDelta; gateAlpha = GateGraphic != null ? GateGraphic.color.a : 1f; gateHomeSet = true; }
             toy.rectTransform.DOKill();
             gate.DOKill();
             gate.anchoredPosition = gateHome;
+            gate.sizeDelta = gateSize;
+            if (GateGraphic != null) { GateGraphic.DOKill(); Color c = GateGraphic.color; c.a = gateAlpha; GateGraphic.color = c; }
             gate.localScale = Vector3.one;
             gate.gameObject.SetActive(true);
             if (lockIcon != null) { lockIcon.DOKill(); lockIcon.gameObject.SetActive(true); lockIcon.localScale = Vector3.one; }
@@ -83,12 +89,14 @@ namespace tmkoc.melttheice
             toy.rectTransform.DOKill();
             toy.rectTransform.localRotation = Quaternion.identity;
 
-            // Gate: the lock pops, the bar drops away.
+            // The ice door melts: it slumps onto its base, spreads a little and fades.
             if (lockIcon != null) lockIcon.DOScale(0f, 0.3f).SetEase(Ease.InBack);
+            sound.PlaySFX(SoundManager.SfxType.IceMelt);
             sound.PlaySFX(SoundManager.SfxType.Gate);
-            gate.DOAnchorPosY(gateHome.y - 60f, 0.5f).SetEase(Ease.InBack);
-            gate.DOScaleX(0f, 0.5f).SetEase(Ease.InBack).SetDelay(0.15f);
-            yield return new WaitForSeconds(0.6f);
+            gate.DOSizeDelta(new Vector2(gateSize.x * 1.06f, gateSize.y * 0.08f), 0.7f).SetEase(Ease.InQuad);
+            gate.DOAnchorPosY(gateHome.y - gateSize.y * 0.46f, 0.7f).SetEase(Ease.InQuad);
+            if (GateGraphic != null) GateGraphic.DOFade(0f, 0.7f).SetEase(Ease.InQuad);
+            yield return new WaitForSeconds(0.75f);
 
             // The toy hops down into the workshop.
             RectTransform t = toy.rectTransform;

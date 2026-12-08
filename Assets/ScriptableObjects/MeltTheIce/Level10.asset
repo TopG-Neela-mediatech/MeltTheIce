@@ -13,55 +13,55 @@ MonoBehaviour:
   m_Name: Level10
   m_EditorClassIdentifier: 
   toy: 5
-  ballSpeed: 710
+  ballSpeed: 650
   paddleWidth: 330
   catchMargin: 24
   launchSpread: 18
   ice:
-  - pos: {x: -310, y: 0}
-    size: {x: 110, y: 88}
+  - pos: {x: -284.1667, y: 0}
+    size: {x: 93.5, y: 74.8}
     thick: 0
     onFrame: 1
     rear: 0
-  - pos: {x: -195, y: 0}
-    size: {x: 110, y: 88}
+  - pos: {x: -178.75, y: 0}
+    size: {x: 93.5, y: 74.8}
     thick: 1
     onFrame: 1
     rear: 0
-  - pos: {x: -80, y: 0}
-    size: {x: 110, y: 88}
+  - pos: {x: -73.333336, y: 0}
+    size: {x: 93.5, y: 74.8}
     thick: 0
     onFrame: 1
     rear: 0
-  - pos: {x: 80, y: 0}
-    size: {x: 110, y: 88}
+  - pos: {x: 73.333336, y: 0}
+    size: {x: 93.5, y: 74.8}
     thick: 0
     onFrame: 1
     rear: 0
-  - pos: {x: 195, y: 0}
-    size: {x: 110, y: 88}
+  - pos: {x: 178.75, y: 0}
+    size: {x: 93.5, y: 74.8}
     thick: 1
     onFrame: 1
     rear: 0
-  - pos: {x: 310, y: 0}
-    size: {x: 110, y: 88}
+  - pos: {x: 284.1667, y: 0}
+    size: {x: 93.5, y: 74.8}
     thick: 0
     onFrame: 1
     rear: 0
   bumpers:
-  - pos: {x: 0, y: 20}
-    length: 220
-    thickness: 100
+  - pos: {x: 0, y: -134.9198}
+    length: 201.66667
+    thickness: 85
     angle: 0
-    moveRange: 200
+    moveRange: 183.33334
     movePeriod: 9
     phase: 0.25
   walls: []
   switches: []
   latches: []
   frameMoves: 1
-  framePos: {x: 0, y: 340}
-  frameRange: 90
+  framePos: {x: 0, y: 123.47594}
+  frameRange: 82.5
   framePeriod: 8
   hasDivider: 0
   dividerY: 255

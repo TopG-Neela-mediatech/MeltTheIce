@@ -12,29 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4be7a7af6ee184d4fa5fab8434563395, type: 3}
   m_Name: Level2
   m_EditorClassIdentifier: 
-  toy: 0
-  ballSpeed: 640
+  toy: 1
+  ballSpeed: 590
   paddleWidth: 380
   catchMargin: 34
   launchSpread: 3
   ice:
-  - pos: {x: -400, y: 336}
-    size: {x: 150, y: 120}
+  - pos: {x: -366.6667, y: 119}
+    size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: -245, y: 336}
-    size: {x: 150, y: 120}
+  - pos: {x: -224.58334, y: 119}
+    size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 245, y: 336}
-    size: {x: 150, y: 120}
+  - pos: {x: 224.58334, y: 119}
+    size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 400, y: 336}
-    size: {x: 150, y: 120}
+  - pos: {x: 366.6667, y: 119}
+    size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
@@ -42,11 +42,11 @@ MonoBehaviour:
   walls: []
   switches: []
   latches:
-  - pos: {x: -175, y: 455}
+  - pos: {x: -250, y: 228}
     flip: 1
     ice: 0000000001000000
     switchIndex: -1
-  - pos: {x: 175, y: 455}
+  - pos: {x: 250, y: 228}
     flip: 0
     ice: 0200000003000000
     switchIndex: -1

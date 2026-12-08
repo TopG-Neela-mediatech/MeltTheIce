@@ -12,55 +12,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4be7a7af6ee184d4fa5fab8434563395, type: 3}
   m_Name: Level9
   m_EditorClassIdentifier: 
-  toy: 4
-  ballSpeed: 700
+  toy: 2
+  ballSpeed: 645
   paddleWidth: 330
   catchMargin: 24
   launchSpread: 18
   ice:
-  - pos: {x: -330, y: 330}
-    size: {x: 150, y: 120}
+  - pos: {x: -302.5, y: 115.40107}
+    size: {x: 127.5, y: 102}
     thick: 1
     onFrame: 0
     rear: 0
-  - pos: {x: 330, y: 330}
-    size: {x: 150, y: 120}
+  - pos: {x: 302.5, y: 115.40107}
+    size: {x: 127.5, y: 102}
     thick: 1
     onFrame: 0
     rear: 0
-  - pos: {x: -330, y: 190}
-    size: {x: 120, y: 96}
+  - pos: {x: -302.5, y: 2.3529363}
+    size: {x: 102, y: 81.600006}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 330, y: 190}
-    size: {x: 120, y: 96}
+  - pos: {x: 302.5, y: 2.3529363}
+    size: {x: 102, y: 81.600006}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: -110, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: -100.833336, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 110, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: 100.833336, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 0
     onFrame: 0
     rear: 0
   bumpers: []
   walls: []
   switches:
-  - pos: {x: -330, y: 330}
+  - pos: {x: -302.5, y: 115.40107}
     coverIce: 0
-  - pos: {x: 330, y: 330}
+  - pos: {x: 302.5, y: 115.40107}
     coverIce: 1
   latches:
-  - pos: {x: -175, y: 455}
+  - pos: {x: -250, y: 228}
     flip: 1
     ice: 
     switchIndex: 0
-  - pos: {x: 175, y: 455}
+  - pos: {x: 250, y: 228}
     flip: 0
     ice: 
     switchIndex: 1

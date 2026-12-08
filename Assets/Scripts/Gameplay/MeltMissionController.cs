@@ -207,6 +207,7 @@ namespace tmkoc.melttheice
             assist.StopAll();
             field.StopMovers();
             ball.Hide();
+            field.FadeOutField(0.5f); // clears the stage (bumpers, rails, latches) for the toy's hop and dance
             yield return new WaitForSeconds(0.5f);
 
             LevelData data = levelManager.CurrentLevelData;

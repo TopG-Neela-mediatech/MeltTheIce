@@ -12,48 +12,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4be7a7af6ee184d4fa5fab8434563395, type: 3}
   m_Name: Level5
   m_EditorClassIdentifier: 
-  toy: 0
-  ballSpeed: 690
+  toy: 5
+  ballSpeed: 630
   paddleWidth: 340
   catchMargin: 24
   launchSpread: 18
   ice:
-  - pos: {x: -390, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: -357.5, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 1
     onFrame: 0
     rear: 0
-  - pos: {x: -240, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: -220, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: -90, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: -82.5, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 90, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: 82.5, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 240, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: 220, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 390, y: 340}
-    size: {x: 140, y: 112}
+  - pos: {x: 357.5, y: 122.4}
+    size: {x: 119, y: 95.200005}
     thick: 1
     onFrame: 0
     rear: 0
   bumpers:
-  - pos: {x: 0, y: 60}
-    length: 260
-    thickness: 110
+  - pos: {x: 0, y: -102.62033}
+    length: 238.33334
+    thickness: 93.5
     angle: 0
-    moveRange: 230
+    moveRange: 210.83334
     movePeriod: 8
     phase: 0
   walls: []

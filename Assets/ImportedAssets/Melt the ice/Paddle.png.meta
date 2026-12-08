@@ -1,0 +1,269 @@
+fileFormatVersion: 2
+guid: afcc35dba10d4bd4da31c0da9dc59bbf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3011869301351494817
+    second: Paddle_0
+  - first:
+      213: -6036321051245511272
+    second: Paddle_1
+  - first:
+      213: 2367915048766620670
+    second: Paddle_2
+  - first:
+      213: 8929221362709844635
+    second: Paddle_3
+  - first:
+      213: -162959626738317836
+    second: Paddle_4
+  - first:
+      213: 5312080173666417103
+    second: Paddle_5
+  - first:
+      213: -6795618160563387572
+    second: Paddle_6
+  - first:
+      213: -5003310331852863002
+    second: Paddle_7
+  - first:
+      213: 5993293409908421260
+    second: Paddle_8
+  - first:
+      213: -7475341525177623894
+    second: Paddle_9
+  - first:
+      213: 835611918330174858
+    second: Paddle_10
+  - first:
+      213: 8513528844412237058
+    second: Paddle_11
+  - first:
+      213: -3124836599912065071
+    second: Paddle_12
+  - first:
+      213: 5069777377669415735
+    second: Paddle_13
+  - first:
+      213: -7788377550729347887
+    second: Paddle_14
+  - first:
+      213: 7684742768358790234
+    second: Paddle_15
+  - first:
+      213: 8188854107066175788
+    second: Paddle_16
+  - first:
+      213: 9075601623158351193
+    second: Paddle_17
+  - first:
+      213: 1082161400103371017
+    second: Paddle_18
+  - first:
+      213: -4441957003872354877
+    second: Paddle_19
+  - first:
+      213: -2006904688286314949
+    second: Paddle_20
+  - first:
+      213: -8462882198561050544
+    second: Paddle_21
+  - first:
+      213: -6768879514826187222
+    second: Paddle_22
+  - first:
+      213: 4006634437843426702
+    second: Paddle_23
+  - first:
+      213: 1050749928395675420
+    second: Paddle_24
+  - first:
+      213: -740972903736604494
+    second: Paddle
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Paddle
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 153
+        width: 1012
+        height: 189
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 96, y: 0, z: 96, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b80794e11987b5f0800000000000000
+      internalID: -740972903736604494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Paddle: -740972903736604494
+      Paddle_0: -3011869301351494817
+      Paddle_1: -6036321051245511272
+      Paddle_10: 835611918330174858
+      Paddle_11: 8513528844412237058
+      Paddle_12: -3124836599912065071
+      Paddle_13: 5069777377669415735
+      Paddle_14: -7788377550729347887
+      Paddle_15: 7684742768358790234
+      Paddle_16: 8188854107066175788
+      Paddle_17: 9075601623158351193
+      Paddle_18: 1082161400103371017
+      Paddle_19: -4441957003872354877
+      Paddle_2: 2367915048766620670
+      Paddle_20: -2006904688286314949
+      Paddle_21: -8462882198561050544
+      Paddle_22: -6768879514826187222
+      Paddle_23: 4006634437843426702
+      Paddle_24: 1050749928395675420
+      Paddle_3: 8929221362709844635
+      Paddle_4: -162959626738317836
+      Paddle_5: 5312080173666417103
+      Paddle_6: -6795618160563387572
+      Paddle_7: -5003310331852863002
+      Paddle_8: 5993293409908421260
+      Paddle_9: -7475341525177623894
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

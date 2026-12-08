@@ -13,23 +13,23 @@ MonoBehaviour:
   m_Name: Level1
   m_EditorClassIdentifier: 
   toy: 0
-  ballSpeed: 600
+  ballSpeed: 560
   paddleWidth: 420
   catchMargin: 44
   launchSpread: 4
   ice:
-  - pos: {x: -195, y: 320}
-    size: {x: 190, y: 152}
+  - pos: {x: -178.75, y: 105.4}
+    size: {x: 161.5, y: 129.2}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 0, y: 320}
-    size: {x: 190, y: 152}
+  - pos: {x: 0, y: 105.4}
+    size: {x: 161.5, y: 129.2}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 195, y: 320}
-    size: {x: 190, y: 152}
+  - pos: {x: 178.75, y: 105.4}
+    size: {x: 161.5, y: 129.2}
     thick: 0
     onFrame: 0
     rear: 0

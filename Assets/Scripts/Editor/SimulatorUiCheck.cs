@@ -24,10 +24,7 @@ namespace tmkoc.melttheice.EditorTools
         static readonly string[] PlayPaths =
         {
             "LevelMain/PlayArea/ProgressPanel",
-            "LevelMain/PlayArea/Arena/Alcove",
-            "LevelMain/PlayArea/Arena/WallLeft",
-            "LevelMain/PlayArea/Arena/WallRight",
-            "LevelMain/PlayArea/Arena/Trough",
+            "LevelMain/PlayArea/Arena/IceDoor",
             "LevelMain/PlayArea/Paddle",
         };
 
