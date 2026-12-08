@@ -13,35 +13,36 @@ MonoBehaviour:
   m_Name: MeltTheIceStory
   m_EditorClassIdentifier: 
   slides:
-  - backgroundSprite: {fileID: 21300000, guid: 385a210c26b0baf479432821adc5bf8c, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
     foregroundSprite: {fileID: 21300000, guid: 59d9807998daa82419826b360674fe15, type: 3}
-    captionText: Tappu winds up his toy penguin. Waddle, waddle! It walks into Iyer's
-      ice palace.
+    captionText: Look! Tappu's toy penguin goes waddle, waddle, right into the ice
+      palace!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: 385a210c26b0baf479432821adc5bf8c, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
     foregroundSprite: {fileID: 21300000, guid: 134596341f889e5478ed7f686e85c0e6, type: 3}
-    captionText: Oh no! The cooling machine freezes the toys behind an ice door.
+    captionText: Oh no! Brrr! The cooling machine froze all the toys behind an ice
+      door!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: 385a210c26b0baf479432821adc5bf8c, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
     foregroundSprite: {fileID: 21300000, guid: 0276a7ecd8650204cbe190f25dcce5fb, type: 3}
-    captionText: Iyer brings his warming machine. It shoots a glowing lava ball!
+    captionText: Iyer has a warming machine. It shoots a hot, glowing lava ball!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: 385a210c26b0baf479432821adc5bf8c, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
     foregroundSprite: {fileID: 1329874323994186159, guid: 5b4af380bad17b146bffb9172792d33a, type: 3}
-    captionText: Slide the paddle to bounce the lava ball into the ice. Let's melt
-      it and rescue the toys!
+    captionText: Slide the paddle and bounce the lava ball into the ice. Let's melt
+      it and save the toys!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace tmkoc.melttheice
 {
-    public enum ToyType { Penguin, RaceCar, Teddy, Drum, Robot, Rocket, Yoyo }
+    public enum ToyType { Penguin, Teddy, Rocket, Yoyo }
 
     // The new skill each level introduces; highlighted while the level intro line plays.
     public enum IntroFocus { None, Catch, SideTargets, ThickIce, FixedBumper, MovingBumper, MovingIce, TwoLayers, AngledBumpers, Switches, Combined }
@@ -89,6 +89,8 @@ namespace tmkoc.melttheice
         public Vector2 framePos = new Vector2(0f, 330f);
         public float frameRange = 100f;
         public float framePeriod = 7f;
+        [Tooltip("How far below the frame centre its rail runs (more for two rows of ice on the frame).")]
+        public float frameRailDrop = 82f;
 
         [Header("Divider (level 7)")]
         public bool hasDivider;

@@ -28,12 +28,15 @@ namespace tmkoc.melttheice.EditorTools
         static int level, frameMark, misses, outOfBounds, catches;
         static float levelStart;
         static bool missedOnPurpose, wantMiss, subscribed;
-        static float aimJitter;
+        static float aimJitter, heldSince = -1f;
         static readonly HashSet<string> shots = new HashSet<string>();
         static readonly StringBuilder report = new StringBuilder();
 
         [MenuItem("Tools/Melt The Ice/Level Walkthrough (all levels, play mode)")]
-        public static void Run()
+        public static void Run() => RunFrom(0);
+
+        /// <summary>Walk through from this level (0-based) to the last one.</summary>
+        public static void RunFrom(int startLevel)
         {
             if (!Application.isPlaying) { Debug.LogWarning("[LevelWalkthrough] Enter play mode first."); return; }
             Application.runInBackground = true;
@@ -41,7 +44,7 @@ namespace tmkoc.melttheice.EditorTools
             if (story != null && story.gameObject.activeInHierarchy) story.SkipStory();
             report.Clear(); report.AppendLine("[LevelWalkthrough]");
             shots.Clear();
-            level = 0; step = Step.LoadLevel;
+            level = startLevel; step = Step.LoadLevel;
             SessionState.EraseString("MeltTheIceWalkthrough");
             EditorApplication.update -= Tick;
             EditorApplication.update += Tick;
@@ -110,7 +113,7 @@ namespace tmkoc.melttheice.EditorTools
             if (ball.IsFlying)
             {
                 Vector2 p = ball.Position;
-                if (Mathf.Abs(p.x) > paddle.FieldHalfWidth - ball.Radius + 1f || p.y > ball.CeilingY - ball.Radius + 1f) outOfBounds++;
+                if (Mathf.Abs(p.x) > ball.WallHalfAt(p.y) - ball.Radius + 1f || p.y > ball.CeilingY - ball.Radius + 1f) outOfBounds++;
             }
 
             // Moments worth a picture.
@@ -152,6 +155,14 @@ namespace tmkoc.melttheice.EditorTools
             }
 
             // Bot: miss once (after a few catches) to test the chute return; otherwise catch and aim.
+            // The ball waits on the paddle for a touch: "touch" it after a moment (long enough to see the sliding hand).
+            if (mission.LevelActive && ball.Current == BallController.State.Held)
+            {
+                if (heldSince < 0f) heldSince = Time.time;
+                if (Time.time - heldSince > 1.5f) { paddle.TargetX = paddle.X + 1f; heldSince = -1f; }
+                return;
+            }
+            heldSince = -1f;
             if (!mission.LevelActive || !ball.IsFlying) return;
             if (!missedOnPurpose && catches >= 3) { wantMiss = true; }
             float landingX = ball.PredictLandingX();

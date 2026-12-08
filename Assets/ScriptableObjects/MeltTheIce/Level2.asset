@@ -18,22 +18,22 @@ MonoBehaviour:
   catchMargin: 34
   launchSpread: 3
   ice:
-  - pos: {x: -366.6667, y: 119}
+  - pos: {x: -366.6667, y: 273}
     size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: -224.58334, y: 119}
+  - pos: {x: -224.58334, y: 273}
     size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 224.58334, y: 119}
+  - pos: {x: 224.58334, y: 273}
     size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 366.6667, y: 119}
+  - pos: {x: 366.6667, y: 273}
     size: {x: 127.5, y: 102}
     thick: 0
     onFrame: 0
@@ -42,11 +42,11 @@ MonoBehaviour:
   walls: []
   switches: []
   latches:
-  - pos: {x: -250, y: 228}
+  - pos: {x: -250, y: 408}
     flip: 1
     ice: 0000000001000000
     switchIndex: -1
-  - pos: {x: 250, y: 228}
+  - pos: {x: 250, y: 408}
     flip: 0
     ice: 0200000003000000
     switchIndex: -1
@@ -54,6 +54,7 @@ MonoBehaviour:
   framePos: {x: 0, y: 330}
   frameRange: 100
   framePeriod: 7
+  frameRailDrop: 82
   hasDivider: 0
   dividerY: 255
   timeLimit: 0

@@ -7,7 +7,9 @@ namespace tmkoc.melttheice
 {
     /// <summary>
     /// Help for young players:
-    ///  - Tutorial hand (level 1): shows where the falling ball will land until the child has made two catches.
+    ///  - Move hint: a hand drags a faint silhouette of the paddle (and the ball resting on it) out from behind the
+    ///    real paddle to the right, then keeps swinging it smoothly right <-> left. On the first level it shows from the start, and on any level it comes
+    ///    back after idleSeconds without a touch; it goes away as soon as the child touches / slides the paddle.
     ///  - Aim cue: after several catches with no useful hit, or on the hint button, a dotted line from the paddle edge to a
     ///    reachable target and a glow on that edge of the paddle.
     ///  - After repeated misses moving ice / bumpers slow down (progress is never lost).
@@ -26,14 +28,30 @@ namespace tmkoc.melttheice
         [SerializeField] private int catchesBeforeCue = 3;
         [SerializeField] private int missesBeforeSlow = 2;
         [SerializeField] private float maxPaddleAngle = 60f;
+        [Header("Move hint")]
+        [Tooltip("Show the move hint after this many seconds without touching the paddle.")]
+        [SerializeField] private float idleSeconds = 10f;
+        [Tooltip("The real paddle and ball art; the silhouette copies their sprites and sizes.")]
+        [SerializeField] private Image paddleImage;
+        [SerializeField] private Image ballArtImage;
+        [SerializeField] private Color ghostColour = new Color(0.06f, 0.22f, 0.42f, 0.45f);
+        [Tooltip("The silhouette is dragged out this far past the paddle's own width (less if the wall is closer).")]
+        [SerializeField] private float ghostGap = 30f;
+        [SerializeField] private float dragTime = 1.1f;
+
+        private RectTransform ghost;
+        private CanvasGroup ghostGroup, handGroup;
+        private Image ghostBody, ghostBall;
+        private Sequence hintLoop;
 
         private readonly List<Image> dots = new List<Image>();
-        private bool tutorial;
-        private int tutorialCatches;
+        private bool idleWatch;
+        private bool handShowing;
+        private float watchStart;
+        private float handShownAt;
         private int catchesWithoutUseful;
         private int missStreak;
         private float cueUntil;
-        private Vector2 handBase;
 
         public bool CueVisible => Time.time < cueUntil;
 
@@ -48,31 +66,138 @@ namespace tmkoc.melttheice
             }
             HideCue();
             hand.gameObject.SetActive(false);
+            BuildGhosts();
         }
 
-        public void ResetLevel(bool showTutorial)
+        // One faint silhouette (paddle + ball) that sits behind the real paddle until the hand drags it out.
+        private void BuildGhosts()
         {
-            tutorial = showTutorial;
-            tutorialCatches = 0;
+            if (paddleImage == null) return;
+            var root = new GameObject("PaddleGhost", typeof(RectTransform));
+            root.layer = cueLayer.gameObject.layer;
+            ghost = (RectTransform)root.transform;
+            ghost.SetParent(paddle.Rect.parent, false);
+            ghost.SetSiblingIndex(paddle.Rect.GetSiblingIndex());   // behind the real paddle
+            ghostGroup = root.AddComponent<CanvasGroup>();
+            ghostGroup.blocksRaycasts = false;
+            ghostBody = GhostImage("Paddle", ghost, paddleImage);
+            ghostBall = ballArtImage != null ? GhostImage("Ball", ghost, ballArtImage) : null;
+            root.SetActive(false);
+            handGroup = hand.GetComponent<CanvasGroup>();
+            if (handGroup == null) handGroup = hand.gameObject.AddComponent<CanvasGroup>();
+            handGroup.blocksRaycasts = false;
+        }
+
+        private Image GhostImage(string name, RectTransform parent, Image source)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = source.sprite;
+            img.type = source.type;
+            img.pixelsPerUnitMultiplier = source.pixelsPerUnitMultiplier;
+            img.preserveAspect = source.preserveAspect;
+            img.raycastTarget = false;
+            img.color = ghostColour;
+            return img;
+        }
+
+        public void ResetLevel()
+        {
+            idleWatch = false;
             catchesWithoutUseful = 0;
             missStreak = 0;
             HideCue();
-            hand.DOKill();
-            hand.gameObject.SetActive(false);
+            HideHand();
+        }
+
+        /// <summary>Level started: watch for idleness; on the first level show the sliding hand straight away.</summary>
+        public void StartIdleWatch(bool showNow)
+        {
+            idleWatch = true;
+            watchStart = Time.time;
+            if (showNow) ShowHand();
         }
 
         public void StopAll()
         {
-            tutorial = false;
+            idleWatch = false;
             HideCue();
+            HideHand();
+        }
+
+        // Move hint: the hand presses the paddle, drags a faint silhouette of it (with the ball) out from behind the real
+        // one to the right, then swings it right <-> left in one continuous movement until the child touches.
+        private void ShowHand()
+        {
+            if (handShowing) return;
+            handShowing = true;
+            handShownAt = Time.time;
             hand.DOKill();
+            hintLoop?.Kill();
+            hand.gameObject.SetActive(true);
+            hand.localScale = Vector3.one;
+            if (ghost == null) return;
+
+            Vector2 paddleSize = paddle.Rect.rect.size;
+            ghost.gameObject.SetActive(true);
+            ghost.anchoredPosition = new Vector2(paddle.X, paddle.Y);
+            ghostBody.rectTransform.sizeDelta = paddleSize;
+            ghostBody.rectTransform.anchoredPosition = Vector2.zero;
+            if (ghostBall != null)
+            {
+                ghostBall.gameObject.SetActive(ball.Current == BallController.State.Held);
+                ghostBall.rectTransform.sizeDelta = new Vector2(ball.Radius * 2f, ball.Radius * 2f);
+                ghostBall.rectTransform.anchoredPosition = new Vector2(0f, paddle.HalfHeight + ball.Radius + 2f);
+            }
+            ghostGroup.alpha = 0f;
+            handGroup.alpha = 0f;
+
+            float handY = paddle.Y - 10f;
+            // Ends of the swing: one paddle width + gap each side, never past the walls.
+            float full = paddleSize.x + ghostGap;
+            float right = paddle.X + Mathf.Min(full, paddle.FieldHalfWidth - paddle.X - paddle.HalfWidth);
+            float left = paddle.X - Mathf.Min(full, paddle.FieldHalfWidth + paddle.X - paddle.HalfWidth);
+            float across = dragTime * Mathf.Max(0.5f, (right - left) / full);   // same speed for any distance
+            ghost.anchoredPosition = new Vector2(paddle.X, paddle.Y);
+            hand.anchoredPosition = new Vector2(paddle.X, handY);
+
+            // Fade in on the paddle, press, drag the silhouette out to the right...
+            Sequence intro = DOTween.Sequence();
+            intro.Append(handGroup.DOFade(1f, 0.25f));
+            intro.Join(ghostGroup.DOFade(1f, 0.25f));
+            intro.Append(hand.DOScale(0.88f, 0.15f).SetEase(Ease.OutQuad));
+            float outTime = across * Mathf.Max(0.3f, (right - paddle.X) / Mathf.Max(1f, right - left));
+            intro.Append(ghost.DOAnchorPosX(right, outTime).SetEase(Ease.InOutSine));
+            intro.Join(hand.DOAnchorPosX(right, outTime).SetEase(Ease.InOutSine));
+            // ...then one smooth, endless swing right <-> left (no fading or restarting in between).
+            intro.OnComplete(() =>
+            {
+                if (!handShowing) return;
+                hintLoop = DOTween.Sequence().SetLoops(-1, LoopType.Yoyo);
+                hintLoop.Append(ghost.DOAnchorPosX(left, across).SetEase(Ease.InOutSine));
+                hintLoop.Join(hand.DOAnchorPosX(left, across).SetEase(Ease.InOutSine));
+            });
+            hintLoop = intro;
+        }
+
+        private void HideHand()
+        {
+            handShowing = false;
+            hintLoop?.Kill();
+            hintLoop = null;
+            hand.DOKill();
+            hand.localScale = Vector3.one;
+            if (handGroup != null) { handGroup.DOKill(); handGroup.alpha = 1f; }
             hand.gameObject.SetActive(false);
+            if (ghost != null) { ghostGroup.DOKill(); ghost.DOKill(); ghost.gameObject.SetActive(false); }
         }
 
         public void OnPaddleCatch()
         {
             missStreak = 0;
-            if (tutorial && ++tutorialCatches >= 2) { tutorial = false; hand.gameObject.SetActive(false); }
             if (++catchesWithoutUseful >= catchesBeforeCue)
             {
                 catchesWithoutUseful = 0;
@@ -140,25 +265,15 @@ namespace tmkoc.melttheice
             if (cueUntil > 0f && Time.time >= cueUntil) HideCue();
             // The cue follows the paddle edge it refers to only while shown; it is a snapshot, so hide it if the paddle moved far.
 
-            if (!tutorial) return;
-            float landing = ball.PredictLandingX();
-            bool show = !float.IsNaN(landing) && ball.Position.y < 250f;
-            if (show)
+            if (!idleWatch) return;
+            // Any touch hides the hand; no touch for idleSeconds brings it back.
+            if (handShowing)
             {
-                if (!hand.gameObject.activeSelf)
-                {
-                    hand.gameObject.SetActive(true);
-                    hand.DOKill();
-                    hand.localScale = Vector3.one;
-                    hand.DOScale(0.88f, 0.35f).SetLoops(-1, LoopType.Yoyo);
-                }
-                handBase = new Vector2(landing, paddle.Y - 40f);
-                hand.anchoredPosition = Vector2.Lerp(hand.anchoredPosition, handBase, 1f - Mathf.Exp(-12f * Time.deltaTime));
+                if (paddle.LastInteractTime > handShownAt || paddle.PointerHeld) { HideHand(); watchStart = Time.time; }
             }
-            else if (hand.gameObject.activeSelf && ball.Current != BallController.State.Flying)
+            else if (!paddle.PointerHeld && Time.time - Mathf.Max(paddle.LastInteractTime, watchStart) >= idleSeconds)
             {
-                hand.DOKill();
-                hand.gameObject.SetActive(false);
+                ShowHand();
             }
         }
     }

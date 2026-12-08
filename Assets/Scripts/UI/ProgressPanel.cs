@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,28 +5,25 @@ using UnityEngine.UI;
 namespace tmkoc.melttheice
 {
     /// <summary>
-    /// Top panel: a portrait of the waiting toy and one tile per required target. Ice tiles show the block's
-    /// state (full / partly melted / melted) and switch tiles turn green, so progress is readable without numbers.
+    /// Top-bar progress: a portrait of the waiting toy and an ice bar. The bar starts empty (pale "empty ice") and fills
+    /// with blue ice as the level's targets are done: every ice hit counts (a thick block is two halves) and every
+    /// switch turned on counts as one.
     /// </summary>
     public class ProgressPanel : MonoBehaviour
     {
         [SerializeField] private Image toyPortrait;
-        [SerializeField] private RectTransform tilesParent;
-        [SerializeField] private Image tileTemplate;
-        [SerializeField] private float maxRowWidth = 470f;
-        [SerializeField] private float spacing = 6f;
-
-        [Header("Sprites")]
-        [SerializeField] private Sprite iceSprite;
-        [SerializeField] private Sprite thickSprite;
-        [SerializeField] private Sprite halfSprite;
-        [SerializeField] private Sprite emptySprite;
-        [SerializeField] private Sprite switchOffSprite;
-        [SerializeField] private Sprite switchOnSprite;
+        [Tooltip("The bar (empty ice background).")]
+        [SerializeField] private RectTransform bar;
+        [Tooltip("Masked container (RectMask2D) whose width grows from 0 to the full bar; the blue ice art inside it is full width.")]
+        [SerializeField] private RectTransform fill;
+        [SerializeField] private float fillTime = 0.45f;
+        [Tooltip("The fill is inset this much inside the empty bar.")]
+        [SerializeField] private float inset = 6f;
 
         private IceField field;
-        private readonly List<Image> iceTiles = new List<Image>();
-        private readonly List<Image> switchTiles = new List<Image>();
+        private int total;
+
+        public float Fraction { get; private set; }
 
         public void Setup(IceField iceField, Sprite toySprite)
         {
@@ -37,56 +33,37 @@ namespace tmkoc.melttheice
             field.OnSwitchChanged += OnSwitch;
 
             toyPortrait.sprite = toySprite;
-            tileTemplate.gameObject.SetActive(false);
-            foreach (Image t in iceTiles) { t.rectTransform.DOKill(); t.gameObject.SetActive(false); Destroy(t.gameObject); }
-            foreach (Image t in switchTiles) { t.rectTransform.DOKill(); t.gameObject.SetActive(false); Destroy(t.gameObject); }
-            iceTiles.Clear(); switchTiles.Clear();
+            total = 0;
+            foreach (IceField.IceBlock b in field.Blocks) total += b.Thick ? 2 : 1;
+            total += field.Switches.Count;
+            Fraction = 0f;
+            fill.DOKill();
+            bar.DOKill(true);
+            SetFillWidth(0f);
+        }
 
-            int n = field.Blocks.Count + field.Switches.Count;
-            float w = Mathf.Min(70f, (maxRowWidth - (n - 1) * spacing) / Mathf.Max(1, n));
-            Vector2 size = new Vector2(w, w / 1.25f);
-            var layout = tilesParent.GetComponent<HorizontalLayoutGroup>();
-            if (layout != null) layout.spacing = spacing;
+        private float FullWidth => Mathf.Max(0f, bar.rect.width - inset * 2f);
 
+        private void SetFillWidth(float w) => fill.sizeDelta = new Vector2(w, fill.sizeDelta.y);
+
+        private void OnIce(IceField.IceBlock b) => Refresh();
+        private void OnSwitch(IceField.SwitchTarget s) => Refresh();
+
+        private void Refresh()
+        {
+            if (field == null || total <= 0) return;
+            int done = 0;
             foreach (IceField.IceBlock b in field.Blocks)
-                iceTiles.Add(NewTile(b.Thick ? thickSprite : iceSprite, size));
-            foreach (IceField.SwitchTarget s in field.Switches)
-                switchTiles.Add(NewTile(switchOffSprite, new Vector2(size.y, size.y)));
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
-        }
-
-        private Image NewTile(Sprite sprite, Vector2 size)
-        {
-            Image t = Instantiate(tileTemplate, tilesParent);
-            t.gameObject.SetActive(true);
-            t.sprite = sprite;
-            t.preserveAspect = true;
-            t.rectTransform.sizeDelta = size;
-            t.rectTransform.localScale = Vector3.one;
-            return t;
-        }
-
-        private void OnIce(IceField.IceBlock b)
-        {
-            if (b.index >= iceTiles.Count) return;
-            Image t = iceTiles[b.index];
-            t.sprite = b.Melted ? emptySprite : halfSprite;
-            Pop(t.rectTransform);
-        }
-
-        private void OnSwitch(IceField.SwitchTarget s)
-        {
-            if (s.index >= switchTiles.Count) return;
-            Image t = switchTiles[s.index];
-            t.sprite = s.on ? switchOnSprite : switchOffSprite;
-            Pop(t.rectTransform);
-        }
-
-        private static void Pop(RectTransform rt)
-        {
-            rt.DOKill(true);
-            rt.localScale = Vector3.one;
-            rt.DOPunchScale(Vector3.one * 0.3f, 0.35f, 6);
+                done += (b.Thick ? 2 : 1) - Mathf.Clamp(b.hp, 0, b.Thick ? 2 : 1);
+            foreach (IceField.SwitchTarget s in field.Switches) if (s.on) done++;
+            float f = Mathf.Clamp01(done / (float)total);
+            if (Mathf.Approximately(f, Fraction)) return;
+            Fraction = f;
+            fill.DOKill();
+            fill.DOSizeDelta(new Vector2(FullWidth * f, fill.sizeDelta.y), fillTime).SetEase(Ease.OutCubic);
+            bar.DOKill(true);
+            bar.localScale = Vector3.one;
+            bar.DOPunchScale(new Vector3(0.06f, 0.18f, 0f), 0.35f, 6, 0.6f);
         }
 
         private void OnDestroy()

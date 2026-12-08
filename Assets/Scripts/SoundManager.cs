@@ -16,7 +16,7 @@ namespace tmkoc.melttheice
         [SerializeField] private AudioSource sfxSource;
         [SerializeField] private SFXData[] sfxData;
 
-        public enum SfxType { None, Click, PaddleBounce, WallTap, BumperKnock, IceHit, IceMelt, Latch, Switch, Miss, Launch, Gate, Cheer }
+        public enum SfxType { None, Click, PaddleBounce, WallTap, BumperKnock, IceHit, IceMelt, Latch, Switch, Miss, Launch, Gate, Cheer, Confetti }
 
         [System.Serializable]
         public class SFXData
@@ -43,7 +43,7 @@ namespace tmkoc.melttheice
             public void Reset() { count = 0; last = -100f; }
         }
 
-        private readonly VoiceThrottle meltThrottle = new VoiceThrottle(3, 6f);
+        private readonly VoiceThrottle meltThrottle = new VoiceThrottle(2, 5f);
         private readonly VoiceThrottle thickThrottle = new VoiceThrottle(2, 6f);
         private readonly VoiceThrottle missThrottle = new VoiceThrottle(2, 8f);
         private readonly VoiceThrottle cueThrottle = new VoiceThrottle(1, 12f);
@@ -122,6 +122,13 @@ namespace tmkoc.melttheice
             return Play(audioMapper.introSlides[slideIndex]);
         }
 
+        // Ending story, after the last rescue.
+        public float PlayOutroSlide(int slideIndex)
+        {
+            if (slideIndex < 0 || slideIndex >= audioMapper.outroSlides.Length) return -1f;
+            return Play(audioMapper.outroSlides[slideIndex]);
+        }
+
         // One merged line per level: the story beat + the objective. Never says a level number.
         public float PlayLevelIntro(int levelIndex)
         {
@@ -132,6 +139,10 @@ namespace tmkoc.melttheice
         public float PlayFirstCatch() => Play(audioMapper.firstCatch);
         public float PlayMelt() => meltThrottle.Due() ? PlayIfQuiet(audioMapper.melt) : -1f;
         public float PlayThickHit() => thickThrottle.Due() ? PlayIfQuiet(audioMapper.thickHit) : -1f;
+        // Last heart lost: "Oh no! Let's try rescuing the toy again!" (one of several).
+        public float PlayOutOfLives() { StopVoice(); return PlayRandom(audioMapper.levelLose); }
+        // Level won, as the win pop-up opens (after the rescue line): "Yay! You rescued the toy!" (one of several).
+        public float PlayLevelWin() { StopVoice(); return PlayRandom(audioMapper.levelWin); }
         public float PlayMiss() => missThrottle.Due() ? PlayIfQuiet(audioMapper.miss) : -1f;
         public float PlayAimCue() => cueThrottle.Due() ? PlayIfQuiet(audioMapper.aimCue) : -1f;
         public float PlayLatchOpen() => latchThrottle.Due() ? PlayRandom(audioMapper.latchOpen) : -1f;
@@ -148,10 +159,7 @@ namespace tmkoc.melttheice
             switch (toy)
             {
                 case ToyType.Penguin: return audioMapper.rescuePenguin;
-                case ToyType.RaceCar: return audioMapper.rescueCar;
                 case ToyType.Teddy: return audioMapper.rescueTeddy;
-                case ToyType.Drum: return audioMapper.rescueDrum;
-                case ToyType.Robot: return audioMapper.rescueRobot;
                 case ToyType.Rocket: return audioMapper.rescueRocket;
                 case ToyType.Yoyo: return audioMapper.rescueYoyo;
                 default: return null;
@@ -164,22 +172,22 @@ namespace tmkoc.melttheice
     public class AudioMapper
     {
         public string[] introSlides = { "slide1", "slide2", "slide3", "slide4" };
+        public string[] outroSlides = { "outro1", "outro2", "outro3" };
         public string[] levelIntros = { "levelintro1", "levelintro2", "levelintro3", "levelintro4", "levelintro5",
                                         "levelintro6", "levelintro7", "levelintro8", "levelintro9", "levelintro10" };
         public string firstCatch = "firstcatch";
-        public string[] melt = { "melt1", "melt2", "melt3" };
-        public string[] thickHit = { "thick1", "thick2" };
-        public string[] miss = { "miss1", "miss2" };
+        public string[] melt = { "melt1", "melt2", "melt3", "melt4", "melt5", "melt6" };
+        public string[] thickHit = { "thick1", "thick2", "thick3" };
+        public string[] miss = { "miss1", "miss2", "miss3", "miss4" };
+        public string[] levelWin = { "levelwin1", "levelwin2", "levelwin3", "levelwin4" };
+        public string[] levelLose = { "levellose1", "levellose2", "levellose3" };
         public string[] aimCue = { "aimcue1", "aimcue2" };
         public string[] latchOpen = { "latch1", "latch2" };
         public string dividerOpen = "divideropen";
         public string switchExposed = "switchexposed";
         public string[] switchOn = { "switchon1", "switchon2" };
         public string rescuePenguin = "rescue_penguin";
-        public string rescueCar = "rescue_car";
         public string rescueTeddy = "rescue_teddy";
-        public string rescueDrum = "rescue_drum";
-        public string rescueRobot = "rescue_robot";
         public string rescueRocket = "rescue_rocket";
         public string rescueYoyo = "rescue_yoyo";
         public string medalToyRescue = "medal_toyrescue";

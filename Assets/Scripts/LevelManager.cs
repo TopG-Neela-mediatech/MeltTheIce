@@ -80,9 +80,12 @@ namespace tmkoc.melttheice
             SaveLevel();
             if (IsLastLevel)
             {
-                FinishGame();
+                // All toys free: the ending story, then the game-end panel.
+                if (storyController != null && storyController.HasOutro) storyController.PlayOutro(FinishGame);
+                else FinishGame();
                 return;
             }
+            GameManager.Instance.SoundManager.PlayLevelWin();
             ShowWinLosePanel(true, LoadNextLevel);
         }
         // All ten rescues done: inside the Playschool app the shared game-end panel pops up;

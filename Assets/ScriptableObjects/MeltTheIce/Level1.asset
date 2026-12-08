@@ -18,17 +18,17 @@ MonoBehaviour:
   catchMargin: 44
   launchSpread: 4
   ice:
-  - pos: {x: -178.75, y: 105.4}
+  - pos: {x: -178.75, y: 259.4}
     size: {x: 161.5, y: 129.2}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 0, y: 105.4}
+  - pos: {x: 0, y: 259.4}
     size: {x: 161.5, y: 129.2}
     thick: 0
     onFrame: 0
     rear: 0
-  - pos: {x: 178.75, y: 105.4}
+  - pos: {x: 178.75, y: 259.4}
     size: {x: 161.5, y: 129.2}
     thick: 0
     onFrame: 0
@@ -41,6 +41,7 @@ MonoBehaviour:
   framePos: {x: 0, y: 330}
   frameRange: 100
   framePeriod: 7
+  frameRailDrop: 82
   hasDivider: 0
   dividerY: 255
   timeLimit: 0

@@ -33,7 +33,7 @@ namespace tmkoc.melttheice.EditorTools
         private const string PanelFrame = NewUI + "Frame 1171276659.png"; // 475x285 white rounded panel
 
         // Game art (the artist's files are left untouched; crops + 9-slice borders live in their import settings).
-        private const string BgArt = Art + "Melt the Ice BG.png";
+        private const string BgArt = Art + "Melt the Ice BG v2.png";
         private const string IceArt = Art + "Ice cube v1.png", ThickArt = Art + "Ice cube v2.png", HalfArt = Art + "Ice cube v3.png";
         private const string BallArt = Art + "Lava ball.png", PaddleArt = Art + "Paddle.png";
         private const string BumperArt = Art + "Bumper.png", AngledArt = Art + "Angeled bumper.png";
@@ -41,14 +41,21 @@ namespace tmkoc.melttheice.EditorTools
 
         // Design space (portrait), lined up with the background art: the arch floor is at y 200, the ledge under it at
         // y 180 (the ceiling), the ice pillars at the bottom stand at x +-440 and the pool starts at y -740.
-        private const float FieldHalf = 440f, Ceiling = 180f, ArchFloor = 200f, PaddleY = -610f, PaddleH = 70f, MissY = -760f, BallR = 30f;
+        // ArenaLift: the background (arch, locked toy, ledge) sits this much above the art's own centre, so the play
+        // area below the ledge is taller and holds more rows of ice. Limited by the HUD row above the arch.
+        private const float ArenaLift = 180f;
+        private const float FieldHalf = 440f, BaseCeiling = 180f, Ceiling = BaseCeiling + ArenaLift, ArchFloor = 200f + ArenaLift, PaddleY = -610f, PaddleH = 70f, BallR = 30f;
         // The levels were first laid out for a taller field (ceiling 410, paddle top -525, walls +-480); L() maps them.
-        private const float OldCeiling = 410f, KX = FieldHalf / 480f, KY = (Ceiling - (PaddleY + PaddleH * 0.5f)) / (410f + 525f), SZ = 0.85f;
+        // Paddle / miss line as placed in the game (PaddleY above is only the level-layout reference); PlayAreaBottomFit
+        // moves these and the pool further down on tall screens.
+        private const float PaddlePlayY = -650f, MissPlayY = -790f, DropletFloorY = -815f, PoolY = -992.5f;
+        private const float OldCeiling = 410f, KX = FieldHalf / 480f, KY = (BaseCeiling - (PaddleY + PaddleH * 0.5f)) / (410f + 525f), SZ = 0.85f;
 
         private static readonly Dictionary<string, Vector4> SliceBorders = new Dictionary<string, Vector4>
         {
             { PillWide, new Vector4(115, 115, 115, 115) },
             { PanelFrame, new Vector4(70, 70, 70, 70) },
+            { Gen + "tile_empty.png", new Vector4(30, 30, 30, 30) },
             { Gen + "wall_block.png", new Vector4(30, 30, 30, 30) },
             { Gen + "rail.png", new Vector4(18, 13, 18, 13) },
             { IceArt, new Vector4(230, 230, 230, 230) },
@@ -79,6 +86,7 @@ namespace tmkoc.melttheice.EditorTools
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             LevelData[] levels = BuildLevels();
             StoryData story = BuildStory();
+            StoryData outro = BuildOutro();
 
             GameObject mainCanvas = FindRoot("MainCanvas");
             Transform backButton = FindDeep(mainCanvas.transform, "PlayschoolBackButton");
@@ -99,7 +107,7 @@ namespace tmkoc.melttheice.EditorTools
             var refs = new Refs();
             BuildCanvas(mainCanvas.transform, backButton, refs);
             BuildScripts(refs);
-            SetupStory(story, refs);
+            SetupStory(story, outro, refs);
             WireAll(refs, levels, mainCanvas);
 
             ArrangeRoots();
@@ -214,20 +222,56 @@ namespace tmkoc.melttheice.EditorTools
         private static IceSpec Ice(float x, float y, float w, bool thick = false, bool frame = false, bool rear = false)
             => new IceSpec { pos = P(x, y), size = new Vector2(w * SZ, w * SZ / 1.25f), thick = thick, onFrame = frame, rear = rear };
         private static IceSpec Top(float x, float w, bool thick = false, bool rear = false)
-            => new IceSpec { pos = new Vector2(x * KX, Ceiling - 10f - w * SZ / 2.5f), size = new Vector2(w * SZ, w * SZ / 1.25f), thick = thick, rear = rear };
+            => new IceSpec { pos = new Vector2(x * KX, Ceiling - IceGap - w * SZ / 2.5f), size = new Vector2(w * SZ, w * SZ / 1.25f), thick = thick, rear = rear };
         private static IceSpec OnFrame(float x, float w, bool thick = false)
             => new IceSpec { pos = new Vector2(x * KX, 0f), size = new Vector2(w * SZ, w * SZ / 1.25f), thick = thick, onFrame = true };
         private static BumperSpec Bumper(float x, float y, float length, float thickness, float angle = 0f, float moveRange = 0f, float period = 7f, float phase = 0f)
             => new BumperSpec { pos = P(x, y), length = length * KX, thickness = thickness * SZ, angle = angle, moveRange = moveRange * KX, movePeriod = period, phase = phase };
+        // Direct PlayArea units (levels 3-10): a block w wide and 0.8w tall centred at (x, y).
+        private static IceSpec Blk(float x, float y, float w, bool thick = false, bool rear = false)
+            => new IceSpec { pos = new Vector2(x, y), size = new Vector2(w, w * 0.8f), thick = thick, rear = rear };
+        // A block on the moving frame, at (x, y) from the frame centre.
+        private static IceSpec Frm(float x, float y, float w, bool thick = false)
+            => new IceSpec { pos = new Vector2(x, y), size = new Vector2(w, w * 0.8f), thick = thick, onFrame = true };
+        // Side walls follow the ice walls drawn in Melt the Ice BG v2 (traced from the art, 2 units inside the drawn edge):
+        // open to the screen edge low down, curving in under the ledge. (PlayArea y, half-width) pairs, joined linearly.
+        private const float ScreenHalf = 540f, WallLow = 536f;
+        private static readonly Vector2[] WallProfile =
+        {
+            new Vector2(-3000f, WallLow), new Vector2(150f, WallLow), new Vector2(170f, 529f), new Vector2(185f, 513f), new Vector2(200f, 507f),
+            new Vector2(260f, 499f), new Vector2(290f, 489f), new Vector2(305f, 477f), new Vector2(320f, 456f), new Vector2(335f, 418f), new Vector2(500f, 418f),
+        };
+
+        private static AnimationCurve WallCurve()
+        {
+            var keys = new Keyframe[WallProfile.Length];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                float inT = i > 0 ? (WallProfile[i].y - WallProfile[i - 1].y) / (WallProfile[i].x - WallProfile[i - 1].x) : 0f;
+                float outT = i < keys.Length - 1 ? (WallProfile[i + 1].y - WallProfile[i].y) / (WallProfile[i + 1].x - WallProfile[i].x) : 0f;
+                keys[i] = new Keyframe(WallProfile[i].x, WallProfile[i].y, inT, outT);
+            }
+            return new AnimationCurve(keys);
+        }
+
+        // Gap between the ledge (locked-toy area) and the top row of ice. Less than the ball's 60 so it can't get stuck there.
+        private const float IceGap = 36f;
+        // Row centres: row 1 hangs IceGap under the ledge; row 2 sits 14 below a row-1 block of width w1.
+        private static float Row1(float w) => Ceiling - IceGap - w * 0.4f;
+        private static float Row2(float w1, float w2) => Row1(w1) - w1 * 0.4f - 14f - w2 * 0.4f;
+        private static float Row3(float w1, float w2, float w3) => Row2(w1, w2) - w2 * 0.4f - 14f - w3 * 0.4f;
+        private static BumperSpec Bmp(float x, float y, float length, float thickness, float angle = 0f, float moveRange = 0f, float period = 7f, float phase = 0f)
+            => new BumperSpec { pos = new Vector2(x, y), length = length, thickness = thickness, angle = angle, moveRange = moveRange, movePeriod = period, phase = phase };
+
         // Latches sit either side of the frozen door at the foot of the arch.
         private static LatchSpec Latch(bool left, int[] ice = null, int switchIndex = -1)
             => new LatchSpec { pos = new Vector2(left ? -250f : 250f, ArchFloor + 28f), flip = left, ice = ice ?? new int[0], switchIndex = switchIndex };
 
-        // Toy order: never the same toy twice in a row.
+        // Toy order (only the four Melt the ice toys): never the same toy twice in a row.
         private static readonly ToyType[] ToyOrder =
         {
-            ToyType.Penguin, ToyType.RaceCar, ToyType.Teddy, ToyType.Yoyo, ToyType.Rocket,
-            ToyType.Drum, ToyType.Penguin, ToyType.Robot, ToyType.Teddy, ToyType.Rocket,
+            ToyType.Penguin, ToyType.Teddy, ToyType.Yoyo, ToyType.Rocket, ToyType.Penguin,
+            ToyType.Teddy, ToyType.Rocket, ToyType.Yoyo, ToyType.Teddy, ToyType.Penguin,
         };
 
         private static LevelData[] BuildLevels()
@@ -238,7 +282,7 @@ namespace tmkoc.melttheice.EditorTools
                 var d = CreateOrReplace<LevelData>($"{DataFolder}/Level{n}.asset");
                 d.ice = new IceSpec[0]; d.bumpers = new BumperSpec[0]; d.walls = new WallSpec[0];
                 d.switches = new SwitchSpec[0]; d.latches = new LatchSpec[0];
-                d.frameMoves = false; d.hasDivider = false; d.timeLimit = 0f; d.medalTitle = "";
+                d.frameMoves = false; d.frameRailDrop = 82f; d.hasDivider = false; d.timeLimit = 0f; d.medalTitle = "";
                 d.catchMargin = 24f; d.launchSpread = 18f;
                 d.toy = ToyOrder[n - 1];
                 levels[n - 1] = d;
@@ -256,58 +300,78 @@ namespace tmkoc.melttheice.EditorTools
             l.latches = new[] { Latch(true, new[] { 0, 1 }), Latch(false, new[] { 2, 3 }) };
             l.introFocus = IntroFocus.SideTargets;
 
-            // 3 Melt the Thick Ice: three thick blocks, any order.
+            // Levels 3-10: bigger ice in two or three rows (direct PlayArea units: Blk / Bmp / Row*). Gaps in the lower rows let
+            // the ball slip behind and rattle between the rows and the ledge, melting several blocks in one go.
+
+            // 3 Melt the Thick Ice: three big thick blocks under the ledge, two ordinary ones below, three more under those.
             l = L(3); l.ballSpeed = 610f; l.paddleWidth = 360f; l.catchMargin = 30f;
-            l.ice = new[] { Top(-260, 170, true), Top(0, 170, true), Top(260, 170, true) };
+            l.ice = new[] { Blk(-300, Row1(190), 190, true), Blk(0, Row1(190), 190, true), Blk(300, Row1(190), 190, true),
+                            Blk(-150, Row2(190, 160), 160), Blk(150, Row2(190, 160), 160),
+                            Blk(-300, Row3(190, 160, 140), 140), Blk(0, Row3(190, 160, 140), 140), Blk(300, Row3(190, 160, 140), 140) };
             l.introFocus = IntroFocus.ThickIce;
 
-            // 4 Bounce Around the Bumper: ordinary left, thick right, fixed bumper in the centre, wide corridors.
+            // 4 Bounce Around the Bumper: four on top (thick on the right), two, then two at the sides; a stone bumper below.
             l = L(4); l.ballSpeed = 620f; l.paddleWidth = 340f;
-            l.ice = new[] { Top(-400, 150), Top(-250, 150), Top(250, 150, true), Top(400, 150, true) };
-            l.bumpers = new[] { Bumper(0, 20, 440, 130) };
+            l.ice = new[] { Blk(-330, Row1(170), 170), Blk(-110, Row1(170), 170), Blk(110, Row1(170), 170, true), Blk(330, Row1(170), 170, true),
+                            Blk(-220, Row2(170, 150), 150), Blk(220, Row2(170, 150), 150),
+                            Blk(-340, Row3(170, 150, 140), 140), Blk(340, Row3(170, 150, 140), 140) };
+            l.bumpers = new[] { Bmp(0, -220, 300, 90) };
             l.introFocus = IntroFocus.FixedBumper;
 
-            // 5 The Moving Bumper: 4 ordinary + 2 thick above, one bumper on a slow rail. Toy Rescue medal.
+            // 5 The Moving Bumper: a full top row (thick ends), three below, two below those; one bumper on a rail. Toy Rescue medal.
             l = L(5); l.ballSpeed = 630f; l.paddleWidth = 340f;
-            l.ice = new[] { Top(-390, 140, true), Top(-240, 140), Top(-90, 140), Top(90, 140), Top(240, 140), Top(390, 140, true) };
-            l.bumpers = new[] { Bumper(0, 60, 260, 110, 0, 230, 8f) };
+            l.ice = new[] { Blk(-340, Row1(160), 160, true), Blk(-170, Row1(160), 160), Blk(0, Row1(160), 160), Blk(170, Row1(160), 160), Blk(340, Row1(160), 160, true),
+                            Blk(-255, Row2(160, 150), 150), Blk(0, Row2(160, 150), 150), Blk(255, Row2(160, 150), 150),
+                            Blk(-170, Row3(160, 150, 140), 140), Blk(170, Row3(160, 150, 140), 140) };
+            l.bumpers = new[] { Bmp(0, -240, 240, 90, 0, 220, 8f) };
             l.medalTitle = "Toy Rescue Medal!";
             l.introFocus = IntroFocus.MovingBumper;
 
-            // 6 Moving ice: six blocks on a sliding frame.
+            // 6 Moving ice: three rows on a sliding frame (thick in the middle of the top row).
             l = L(6); l.ballSpeed = 640f; l.paddleWidth = 330f;
-            l.frameMoves = true; l.framePos = P(0, 340); l.frameRange = 90f * KX; l.framePeriod = 7f;
-            l.ice = new[] { OnFrame(-310, 110), OnFrame(-195, 110), OnFrame(-80, 110, true), OnFrame(80, 110, true), OnFrame(195, 110), OnFrame(310, 110) };
+            l.frameMoves = true; l.framePos = new Vector2(0f, Ceiling - 176f); l.frameRange = 70f; l.framePeriod = 7f; l.frameRailDrop = 270f;
+            l.ice = new[] { Frm(-270, 72, 150), Frm(-90, 72, 150, true), Frm(90, 72, 150, true), Frm(270, 72, 150),
+                            Frm(-180, -66, 140), Frm(180, -66, 140),
+                            Frm(-270, -196, 130), Frm(0, -196, 130), Frm(270, -196, 130) };
             l.introFocus = IntroFocus.MovingIce;
 
-            // 7 Two Doors: four ordinary in front, a divider, three thick behind.
+            // 7 Two Doors: three rows in front, a divider, three big thick blocks behind it.
             l = L(7); l.ballSpeed = 640f; l.paddleWidth = 330f;
-            l.ice = new[] { Ice(-330, 150, 160), Ice(-110, 150, 160), Ice(110, 150, 160), Ice(330, 150, 160),
-                            Top(-250, 150, true, true), Top(0, 150, true, true), Top(250, 150, true, true) };
-            l.hasDivider = true; l.dividerY = P(0, 250).y;
+            float div = Row1(180) - 72f - 22f;
+            l.ice = new[] { Blk(-330, div - 89f, 150), Blk(-110, div - 89f, 150), Blk(110, div - 89f, 150), Blk(330, div - 89f, 150),
+                            Blk(-220, div - 219f, 140), Blk(220, div - 219f, 140),
+                            Blk(-330, div - 344f, 140), Blk(0, div - 344f, 140), Blk(330, div - 344f, 140),
+                            Blk(-290, Row1(180), 180, true, true), Blk(0, Row1(180), 180, true, true), Blk(290, Row1(180), 180, true, true) };
+            l.hasDivider = true; l.dividerY = div;
             l.introFocus = IntroFocus.TwoLayers;
 
-            // 8 Sloping Bumpers: two side pockets (ordinary + thick each), a stone bulkhead, two angled bumpers.
+            // 8 Sloping Bumpers: a pocket of ice each side of a stone bulkhead (two on top, one below), two angled bumpers low down.
             l = L(8); l.ballSpeed = 645f; l.paddleWidth = 330f;
-            l.walls = new[] { new WallSpec { pos = P(0, 330), size = new Vector2(300 * KX, 150 * SZ) } };
-            l.ice = new[] { Top(-390, 130), Top(-250, 130, true), Top(250, 130, true), Top(390, 130) };
-            // The outer ends stop ~95 short of the walls: the ball always has a way up the side into each corner pocket.
-            l.bumpers = new[] { Bumper(-220, -90, 260, 82, -18), Bumper(220, 60, 260, 82, 18) };
-            l.latches = new[] { Latch(true, new[] { 0, 1 }), Latch(false, new[] { 2, 3 }) };
+            l.walls = new[] { new WallSpec { pos = new Vector2(0f, Ceiling - 96f), size = new Vector2(220f, 110f) } };
+            l.ice = new[] { Blk(-365, Row1(140), 140), Blk(-220, Row1(140), 140, true), Blk(220, Row1(140), 140, true), Blk(365, Row1(140), 140),
+                            Blk(-290, Row2(140, 150), 150), Blk(290, Row2(140, 150), 150) };
+            // Low and far apart with a wide gap in the middle; the outer ends stop ~125 short of the walls so the ball
+            // always has a way up the side into each pocket.
+            l.bumpers = new[] { Bmp(-229, -353, 192, 61, -18), Bmp(229, -256, 192, 61, 18) };
+            l.latches = new[] { Latch(true, new[] { 0, 1, 4 }), Latch(false, new[] { 2, 3, 5 }) };
             l.introFocus = IntroFocus.AngledBumpers;
 
-            // 9 Switches: a switch each side under thick ice; ordinary blocks partly block the way.
+            // 9 Switches: a switch each side under thick ice, ordinary blocks around and below them.
             l = L(9); l.ballSpeed = 645f; l.paddleWidth = 330f;
-            l.ice = new[] { Ice(-330, 330, 150, true), Ice(330, 330, 150, true), Ice(-330, 190, 120), Ice(330, 190, 120), Top(-110, 140), Top(110, 140) };
-            l.switches = new[] { new SwitchSpec { pos = P(-330, 330), coverIce = 0 }, new SwitchSpec { pos = P(330, 330), coverIce = 1 } };
+            l.ice = new[] { Blk(-310, Row1(165), 165, true), Blk(310, Row1(165), 165, true),
+                            Blk(-310, Row2(165, 150), 150), Blk(310, Row2(165, 150), 150),
+                            Blk(-100, Row1(165), 150), Blk(100, Row1(165), 150), Blk(0, Row2(165, 150), 150),
+                            Blk(-200, Row3(165, 150, 140), 140), Blk(200, Row3(165, 150, 140), 140) };
+            l.switches = new[] { new SwitchSpec { pos = new Vector2(-310f, Row1(165)), coverIce = 0 }, new SwitchSpec { pos = new Vector2(310f, Row1(165)), coverIce = 1 } };
             l.latches = new[] { Latch(true, null, 0), Latch(false, null, 1) };
             l.introFocus = IntroFocus.Switches;
 
-            // 10 Everything moves: moving ice frame + a moving bumper. Workshop Rescue Champion medal.
+            // 10 Finale: three rows of ice on the moving frame, thick blocks mixed in. Workshop Rescue Champion medal.
             l = L(10); l.ballSpeed = 650f; l.paddleWidth = 330f;
-            l.frameMoves = true; l.framePos = P(0, 340); l.frameRange = 90f * KX; l.framePeriod = 8f;
-            l.ice = new[] { OnFrame(-310, 110), OnFrame(-195, 110, true), OnFrame(-80, 110), OnFrame(80, 110), OnFrame(195, 110, true), OnFrame(310, 110) };
-            l.bumpers = new[] { Bumper(0, 20, 220, 100, 0, 200, 9f, 0.25f) };
+            l.frameMoves = true; l.framePos = new Vector2(0f, Ceiling - 176f); l.frameRange = 70f; l.framePeriod = 8f; l.frameRailDrop = 270f;
+            l.ice = new[] { Frm(-285, 72, 150), Frm(-95, 72, 150, true), Frm(95, 72, 150, true), Frm(285, 72, 150),
+                            Frm(-190, -66, 140), Frm(0, -66, 140, true), Frm(190, -66, 140),
+                            Frm(-95, -196, 130), Frm(95, -196, 130) };
             l.medalTitle = "Workshop Rescue Champion!";
             l.introFocus = IntroFocus.Combined;
 
@@ -316,16 +380,26 @@ namespace tmkoc.melttheice.EditorTools
             return levels;
         }
 
-        private static StoryData BuildStory()
+        // Captions match the voice lines slide1-4 / outro1-3 in AudioXL (Docs/Tools/make_audio_script.py).
+        private static StoryData BuildStory() => BuildStoryData("MeltTheIceStory", new (string, string)[]
         {
-            var story = CreateOrReplace<StoryData>(DataFolder + "/MeltTheIceStory.asset");
-            var slides = new (string fg, string caption)[]
-            {
-                (Art + "Penguin.png", "Tappu winds up his toy penguin. Waddle, waddle! It walks into Iyer's ice palace."),
-                (IceArt, "Oh no! The cooling machine freezes the toys behind an ice door."),
-                (Reused + "Iyer.png", "Iyer brings his warming machine. It shoots a glowing lava ball!"),
-                (BallArt, "Slide the paddle to bounce the lava ball into the ice. Let's melt it and rescue the toys!"),
-            };
+            (Art + "Penguin.png", "Look! Tappu's toy penguin goes waddle, waddle, right into the ice palace!"),
+            (IceArt, "Oh no! Brrr! The cooling machine froze all the toys behind an ice door!"),
+            (Reused + "Iyer.png", "Iyer has a warming machine. It shoots a hot, glowing lava ball!"),
+            (BallArt, "Slide the paddle and bounce the lava ball into the ice. Let's melt it and save the toys!"),
+        });
+
+        // Ending story: after the last rescue, before the game-end panel.
+        private static StoryData BuildOutro() => BuildStoryData("MeltTheIceOutro", new (string, string)[]
+        {
+            (Art + "Penguin.png", "Hooray! The penguin, Teddy, the yoyo and the rocket are all free!"),
+            (Reused + "Iyer.png", "Iyer switches off the cooling machine. No more frozen toys!"),
+            (Art + "Teddy.png", "Thank you for melting the ice, little hero! Come back and play again soon!"),
+        });
+
+        private static StoryData BuildStoryData(string assetName, (string fg, string caption)[] slides)
+        {
+            var story = CreateOrReplace<StoryData>(DataFolder + "/" + assetName + ".asset");
             story.slides = new StorySlide[slides.Length];
             for (int i = 0; i < slides.Length; i++)
             {
@@ -350,15 +424,16 @@ namespace tmkoc.melttheice.EditorTools
         {
             public RectTransform playArea, hud, fieldLayer, dropletLayer, cueLayer, rescueLayer;
             public RectTransform paddle, ball, ballArt, ballTrail, toyHome, toyLanding, gate, hand;
-            public Image toy, dotTemplate, edgeGlow, starTemplate, tileTemplate, portrait, ballGlow;
-            public RectTransform starParent, tilesParent;
+            public Image toy, dotTemplate, edgeGlow, starTemplate, portrait, ballGlow, ballOuterGlow, ballCore;
+            public RectTransform starParent;
             public PaddleDragHandle dragHandle; public ProgressPanel progress;
             public CanvasGroup medalPanel; public RectTransform medal, medalRays, medalTitleRoot; public TextMeshProUGUI medalTitle;
-            public Button backButton, hintButton; public TextMeshProUGUI timerText;
+            public Button backButton; public TextMeshProUGUI timerText, livesText; public RectTransform livesPanel, livesHeart;
             public GameManager gameManager; public LevelManager levelManager; public SoundManager soundManager;
             public MeltMissionController mission; public IceField field; public BallController ballCtrl; public PaddleController paddleCtrl;
-            public AssistController assist; public RescueSequence rescue; public HUDController hudController; public BallFx ballFx;
+            public AssistController assist; public RescueSequence rescue; public HUDController hudController; public BallFx ballFx; public PaddleHitFx paddleFx; public RectTransform snowLayer, paddleFxLayer;
             public StoryController story;
+            public RectTransform poolBackground, confettiLayer, topBar, progressBar, progressFill; public Image dragArea; public ConfettiBurst confetti;
         }
 
         private static void BuildCanvas(Transform canvas, Transform backButton, Refs r)
@@ -373,7 +448,9 @@ namespace tmkoc.melttheice.EditorTools
 
             RectTransform levelMain = Stretch(Node("LevelMain", canvas));
             r.playArea = Node("PlayArea", levelMain, Vector2.zero, new Vector2(1080, 1920));
-            Img("ArenaBackground", r.playArea, S(BgExtended), Vector2.zero, new Vector2(1880, 3120));
+            Img("ArenaBackground", r.playArea, S(BgExtended), new Vector2(0, ArenaLift), new Vector2(1880, 3120));
+            // Pillars + water pool: slides down with the paddle on tall screens (PlayAreaBottomFit).
+            r.poolBackground = Img("PoolBackground", r.playArea, S(Gen + "bg_pool.png"), new Vector2(0, PoolY), new Vector2(1880, 1135)).rectTransform;
 
             BuildArena(r);
             r.fieldLayer = Stretch(Node("FieldLayer", r.playArea));
@@ -384,14 +461,20 @@ namespace tmkoc.melttheice.EditorTools
             r.toyLanding = Node("ToyLanding", r.rescueLayer, new Vector2(0, -330), new Vector2(10, 10));
             r.starParent = Stretch(Node("StarBurst", r.playArea));
             r.starTemplate = Img("StarTemplate", r.starParent, S(NewUI + "Star.png"), Vector2.zero, new Vector2(64, 64));
-            BuildProgressPanel(r);
-
             Image hand = Img("TutorialHand", r.playArea, S(NewUI + "TutorialHand.png"), Vector2.zero, new Vector2(150, 150));
             hand.rectTransform.pivot = new Vector2(0.38f, 0.97f);
             r.hand = hand.rectTransform;
 
+            // Snow drifts over the whole screen (above the game, below the HUD); its own canvas keeps the rebatching local.
+            r.snowLayer = Stretch(Node("SnowLayer", canvas));
+            r.snowLayer.gameObject.AddComponent<Canvas>();
+            r.snowLayer.gameObject.AddComponent<SnowFall>();
+            Bind(r.snowLayer.GetComponent<SnowFall>(), ("flakeSprite", S(Gen + "snowflake.png")));
+
             BuildHud(canvas, backButton, r);
             BuildMedalPanel(canvas, r);
+            r.confettiLayer = Stretch(Node("ConfettiLayer", canvas));
+            r.confetti = r.confettiLayer.gameObject.AddComponent<ConfettiBurst>();
         }
 
         private static void BuildArena(Refs r)
@@ -411,19 +494,27 @@ namespace tmkoc.melttheice.EditorTools
         private static void BuildPaddleAndBall(Refs r)
         {
             // Drag anywhere below the ice to move the paddle.
-            Image drag = Img("DragArea", r.playArea, null, new Vector2(0, (Ceiling - 960f) * 0.5f), new Vector2(1080, Ceiling + 960f), raycast: true);
+            Image drag = r.dragArea = Img("DragArea", r.playArea, null, new Vector2(0, (Ceiling - 960f) * 0.5f), new Vector2(1080, Ceiling + 960f), raycast: true);
             drag.color = new Color(1f, 1f, 1f, 0f);
             r.dragHandle = drag.gameObject.AddComponent<PaddleDragHandle>();
 
             Sprite paddleSprite = S(PaddleArt);
-            Image paddle = Sliced("Paddle", r.playArea, paddleSprite, new Vector2(0, PaddleY), new Vector2(380, PaddleH),
+            Image paddle = Sliced("Paddle", r.playArea, paddleSprite, new Vector2(0, PaddlePlayY), new Vector2(380, PaddleH),
                 paddleSprite != null ? paddleSprite.rect.height / PaddleH : 1f);
             r.paddle = paddle.rectTransform;
 
             // Lava ball: embers behind it, a pulsing glow, then the (rolling) ball art.
             r.ballTrail = Stretch(Node("BallTrail", r.playArea));
-            r.ball = Node("Ball", r.playArea, new Vector2(0, PaddleY + PaddleH * 0.5f + BallR), new Vector2(BallR * 2f, BallR * 2f));
-            r.ballGlow = Img("Glow", r.ball, S(Gen + "glow.png"), Vector2.zero, new Vector2(BallR * 5f, BallR * 5f));
+            r.paddleFxLayer = Stretch(Node("PaddleHitFx", r.playArea));
+            r.paddleFx = r.paddleFxLayer.gameObject.AddComponent<PaddleHitFx>();
+            r.ball = Node("Ball", r.playArea, new Vector2(0, PaddlePlayY + PaddleH * 0.5f + BallR), new Vector2(BallR * 2f, BallR * 2f));
+            // Flame tongues: pivot at the widest part of the teardrop so the ball sits in the flame's round base.
+            Sprite flame = S(Gen + "flame.png");
+            r.ballOuterGlow = Img("FlameOuter", r.ball, flame, Vector2.zero, new Vector2(BallR * 2.9f, BallR * 4.35f));
+            r.ballOuterGlow.rectTransform.pivot = new Vector2(0.5f, 0.3f);
+            r.ballGlow = Img("FlameInner", r.ball, flame, Vector2.zero, new Vector2(BallR * 2.2f, BallR * 3.3f));
+            r.ballGlow.rectTransform.pivot = new Vector2(0.5f, 0.3f);
+            r.ballCore = Img("Core", r.ball, S(Gen + "lava_glow.png"), Vector2.zero, new Vector2(BallR * 2.8f, BallR * 2.8f));
             r.ballArt = Img("Art", r.ball, S(BallArt), Vector2.zero, new Vector2(BallR * 2f, BallR * 2f)).rectTransform;
         }
 
@@ -434,60 +525,78 @@ namespace tmkoc.melttheice.EditorTools
             r.dotTemplate = Img("DotTemplate", r.cueLayer, S(Gen + "dot.png"), Vector2.zero, new Vector2(22, 22));
         }
 
-        private static void BuildProgressPanel(Refs r)
+        // Toy portrait + an ice bar that fills with blue ice as the level's ice melts (ProgressPanel).
+        private static void BuildProgressPanel(Refs r, RectTransform parent)
         {
-            Image panel = Sliced("ProgressPanel", r.playArea, S(PanelFrame), new Vector2(0, 835), new Vector2(400, 140), 2f);
+            Image panel = Sliced("ProgressPanel", parent, S(PanelFrame), Vector2.zero, new Vector2(470, TopBarH), 2f);
             panel.color = new Color(1f, 1f, 1f, 0.95f);
             var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(18, 26, 12, 12);
-            row.spacing = 18;
+            row.padding = new RectOffset(14, 24, 10, 10);
+            row.spacing = 14;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = false;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
             var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            Image portraitBg = Img("PortraitBG", panel.rectTransform, S(NewUI + "Circle.png"), Vector2.zero, new Vector2(116, 116));
+            Image portraitBg = Img("PortraitBG", panel.rectTransform, S(NewUI + "Circle.png"), Vector2.zero, new Vector2(100, 100));
             portraitBg.color = new Color32(0xD6, 0xEE, 0xFC, 255);
-            r.portrait = Img("Portrait", portraitBg.rectTransform, S(Art + "Penguin.png"), Vector2.zero, new Vector2(96, 96));
+            r.portrait = Img("Portrait", portraitBg.rectTransform, S(Art + "Penguin.png"), Vector2.zero, new Vector2(84, 84));
 
-            r.tilesParent = Node("Tiles", panel.rectTransform, Vector2.zero, new Vector2(300, 80));
-            var tiles = r.tilesParent.gameObject.AddComponent<HorizontalLayoutGroup>();
-            tiles.spacing = 6;
-            tiles.childAlignment = TextAnchor.MiddleCenter;
-            tiles.childControlWidth = tiles.childControlHeight = false;
-            tiles.childForceExpandWidth = tiles.childForceExpandHeight = false;
-            var tilesFit = r.tilesParent.gameObject.AddComponent<ContentSizeFitter>();
-            tilesFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            r.tileTemplate = Img("TileTemplate", r.tilesParent, S(IceArt), Vector2.zero, new Vector2(70, 56));
+            // Empty ice bar; Fill is a left-anchored mask whose width grows, revealing full-width blue ice.
+            Sprite empty = S(Gen + "tile_empty.png");
+            Image bar = Sliced("Bar", panel.rectTransform, empty, Vector2.zero, new Vector2(ProgressBarW, 58), empty != null ? empty.rect.height / 58f : 1f);
+            r.progressBar = bar.rectTransform;
+            RectTransform fillMask = Node("Fill", bar.rectTransform, Vector2.zero, new Vector2(0, 58 - 12));
+            fillMask.anchorMin = fillMask.anchorMax = fillMask.pivot = new Vector2(0f, 0.5f);
+            fillMask.anchoredPosition = new Vector2(6f, 0f);
+            fillMask.gameObject.AddComponent<RectMask2D>();
+            r.progressFill = fillMask;
+            Sprite ice = S(IceArt);
+            Image iceFill = Sliced("Ice", fillMask, ice, Vector2.zero, new Vector2(ProgressBarW - 12, 58 - 12), ice != null ? ice.rect.height / 46f : 1f);
+            iceFill.rectTransform.anchorMin = iceFill.rectTransform.anchorMax = iceFill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            iceFill.rectTransform.anchoredPosition = Vector2.zero;
             r.progress = panel.gameObject.AddComponent<ProgressPanel>();
         }
 
-        private const float IconSize = 115f;
+        private const float IconSize = 115f, TopBarH = 124f, TopBarY = 0f, ProgressBarW = 300f;
 
         private static void BuildHud(Transform canvas, Transform backButton, Refs r)
         {
             r.hud = Stretch(Node("HUD", canvas));
             r.hud.gameObject.AddComponent<SafeAreaFitter>();
 
-            backButton.SetParent(r.hud, false);
+            // One row: back (left), progress (centre), lives (right), at the top of the safe area (just below the notch).
+            r.topBar = Node("TopBar", r.hud, Vector2.zero, new Vector2(0, TopBarH));
+            r.topBar.anchorMin = new Vector2(0f, 1f); r.topBar.anchorMax = new Vector2(1f, 1f); r.topBar.pivot = new Vector2(0.5f, 1f);
+            r.topBar.anchoredPosition = new Vector2(0f, TopBarY);
+            r.topBar.sizeDelta = new Vector2(0f, TopBarH);
+
+            backButton.SetParent(r.topBar, false);
             backButton.name = "PlayschoolBackButton";
             var backImg = backButton.GetComponent<Image>();
             backImg.sprite = S(NewUI + "BackButton.png");
             backImg.preserveAspect = true;
             var backRt = (RectTransform)backButton;
-            Corner(backRt, new Vector2(0f, 1f), new Vector2(40f, -30f));
+            backRt.anchorMin = backRt.anchorMax = new Vector2(0f, 0.5f); backRt.pivot = new Vector2(0f, 0.5f);
+            backRt.anchoredPosition = new Vector2(40f, 0f);
             backRt.sizeDelta = Fit(backImg.sprite, new Vector2(IconSize, IconSize));
             r.backButton = backButton.GetComponent<Button>();
 
-            // Hint (top-right, where the reference shots put pause): replays the instruction + aim cue.
-            Image hint = Img("HintButton", r.hud, S(NewUI + "HintButtonIcon.png"), Vector2.zero, new Vector2(IconSize, IconSize), raycast: true);
-            Corner(hint.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -30f));
-            r.hintButton = hint.gameObject.AddComponent<Button>();
+            // Lives (top-right, where the reference shots put pause): a heart and the lives left (3 to start, only go down).
+            Image lives = Sliced("LivesPanel", r.topBar, S(PillWide), Vector2.zero, new Vector2(200, 104), 230f / 104f);
+            lives.rectTransform.anchorMin = lives.rectTransform.anchorMax = lives.rectTransform.pivot = new Vector2(1f, 0.5f);
+            lives.rectTransform.anchoredPosition = new Vector2(-40f, 0f);
+            r.livesPanel = lives.rectTransform;
+            r.livesHeart = Img("Heart", lives.rectTransform, S(NewUI + "lifebutton.png"), new Vector2(-44, 0), new Vector2(84, 84)).rectTransform;
+            r.livesText = Txt("Count", lives.rectTransform, "3", new Vector2(44, 2), new Vector2(84, 84), 60, Ink); // #0084F0
 
-            // Timer pill (hidden unless a level has a time limit), under the hint button.
-            Image pill = Sliced("TimerPanel", r.hud, S(PillWide), Vector2.zero, new Vector2(250, 96), 230f / 96f);
-            Corner(pill.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -160f));
+            BuildProgressPanel(r, r.topBar);
+
+            // Timer pill (hidden unless a level has a time limit), under the lives pill.
+            Image pill = Sliced("TimerPanel", r.topBar, S(PillWide), Vector2.zero, new Vector2(250, 96), 230f / 96f);
+            Corner(pill.rectTransform, new Vector2(1f, 0f), new Vector2(-40f, -16f));
+            pill.rectTransform.pivot = new Vector2(1f, 1f);
             Image watch = Img("Stopwatch", pill.rectTransform, S(NewUI + "timerbutton.png"), new Vector2(-70, 0), new Vector2(70, 70));
             r.timerText = Txt("Text", pill.rectTransform, "00:59", new Vector2(30, 2), new Vector2(140, 80), 48, Ink);
             pill.gameObject.SetActive(false);
@@ -557,6 +666,7 @@ namespace tmkoc.melttheice.EditorTools
                 (SoundManager.SfxType.Launch, "Click.mp3", 0.4f),
                 (SoundManager.SfxType.Gate, "Siren.mp3", 0.3f),
                 (SoundManager.SfxType.Cheer, "Correct.mp3", 1f),
+                (SoundManager.SfxType.Confetti, "sfx_confetti.wav", 0.9f),
             };
             var so = new SerializedObject(r.soundManager);
             var arr = so.FindProperty("sfxData");
@@ -571,12 +681,12 @@ namespace tmkoc.melttheice.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetupStory(StoryData story, Refs r)
+        private static void SetupStory(StoryData story, StoryData outro, Refs r)
         {
             GameObject root = FindRoot("StoryCanvas_Root");
             if (root == null) return;
             r.story = root.GetComponent<StoryController>();
-            Bind(r.story, ("storyData", story));
+            Bind(r.story, ("storyData", story), ("outroData", outro));
             root.GetComponent<Canvas>().sortingOrder = 10;
             CanvasScaler scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -649,44 +759,58 @@ namespace tmkoc.melttheice.EditorTools
             BindArray(r.levelManager, "levels", levels);
 
             Bind(r.mission, ("field", r.field), ("ball", r.ballCtrl), ("paddle", r.paddleCtrl), ("assist", r.assist),
-                ("rescue", r.rescue), ("progress", r.progress));
+                ("rescue", r.rescue), ("progress", r.progress), ("hud", r.hudController), ("confetti", r.confetti));
+            Bind(r.confetti, ("layer", r.confettiLayer));
+            BindArray(r.confetti, "shapes", null, null, S(NewUI + "Circle.png"));
+
+            var fit = r.playArea.gameObject.AddComponent<PlayAreaBottomFit>();
+            Bind(fit, ("canvasRect", (RectTransform)mainCanvas.transform), ("playArea", r.playArea), ("poolBackground", r.poolBackground),
+                ("dragArea", r.dragArea.rectTransform), ("paddle", r.paddleCtrl), ("ball", r.ballCtrl), ("field", r.field));
+            SetFloat(fit, "paddleY", PaddlePlayY);
+            SetFloat(fit, "missY", MissPlayY);
+            SetFloat(fit, "dropletFloorY", DropletFloorY);
+            SetFloat(fit, "poolY", PoolY);
 
             Bind(r.field, ("playArea", r.playArea), ("fieldLayer", r.fieldLayer), ("dropletLayer", r.dropletLayer),
                 ("iceSprite", S(IceArt)), ("thickSprite", S(ThickArt)), ("halfSprite", S(HalfArt)),
                 ("bumperSprite", S(BumperArt)), ("angledBumperSprite", S(AngledArt)), ("wallSprite", S(BumperArt)), ("railSprite", S(Gen + "rail.png")),
                 ("switchOffSprite", S(Gen + "switch_off.png")), ("switchOnSprite", S(Gen + "switch_on.png")),
                 ("latchSprite", S(Gen + "latch.png")), ("dropletSprite", S(Gen + "droplet.png")), ("glowSprite", S(Gen + "glow.png")));
-            SetFloat(r.field, "fieldHalfWidth", FieldHalf);
-            SetFloat(r.field, "dropletFloorY", -815f);
+            SetFloat(r.field, "fieldHalfWidth", ScreenHalf);   // the level 7 divider spans the whole width
+            SetFloat(r.field, "dropletFloorY", DropletFloorY);
 
             Bind(r.ballCtrl, ("playArea", r.playArea), ("ball", r.ball), ("paddle", r.paddleCtrl), ("field", r.field));
             SetFloat(r.ballCtrl, "radius", BallR);
             SetFloat(r.ballCtrl, "ceilingY", Ceiling);
-            SetFloat(r.ballCtrl, "missY", MissY);
+            var wallSo = new SerializedObject(r.ballCtrl);
+            wallSo.FindProperty("wallHalfByY").animationCurveValue = WallCurve();
+            wallSo.ApplyModifiedPropertiesWithoutUndo();
+            SetFloat(r.ballCtrl, "missY", MissPlayY);
+            SetFloat(r.ballCtrl, "ballSpeedMultiplier", 1.5f);   // default: 1.5x every level's LevelData.ballSpeed
 
             Bind(r.paddleCtrl, ("playArea", r.playArea), ("paddle", r.paddle));
-            SetFloat(r.paddleCtrl, "fieldHalfWidth", FieldHalf);
+            SetFloat(r.paddleCtrl, "fieldHalfWidth", WallLow);   // the paddle reaches the screen edges
             SetFloat(r.paddleCtrl, "paddleHeight", PaddleH);
             Bind(r.dragHandle, ("paddle", r.paddleCtrl));
 
+            Bind(r.assist, ("paddleImage", r.paddle.GetComponent<Image>()), ("ballArtImage", r.ballArt.GetComponent<Image>()));
             Bind(r.assist, ("playArea", r.playArea), ("ball", r.ballCtrl), ("paddle", r.paddleCtrl), ("field", r.field), ("hand", r.hand),
                 ("cueLayer", r.cueLayer), ("dotTemplate", r.dotTemplate), ("edgeGlow", r.edgeGlow));
 
             r.ballFx = r.ball.gameObject.AddComponent<BallFx>();
-            Bind(r.ballFx, ("ball", r.ballCtrl), ("art", r.ballArt), ("glow", r.ballGlow), ("trailLayer", r.ballTrail), ("emberSprite", S(Gen + "glow.png")));
+            Bind(r.ballFx, ("ball", r.ballCtrl), ("art", r.ballArt), ("flameInner", r.ballGlow), ("flameOuter", r.ballOuterGlow), ("core", r.ballCore), ("trailLayer", r.ballTrail), ("flameSprite", S(Gen + "glow.png"))   /* trail embers: soft round glows that blend into a smooth streak */);
+
+            Bind(r.paddleFx, ("ball", r.ballCtrl), ("paddle", r.paddleCtrl), ("sparkSprite", S(Gen + "snowflake.png")), ("ringSprite", S(Gen + "ring.png")));
 
             Bind(r.rescue, ("toy", r.toy), ("toyHome", r.toyHome), ("toyLanding", r.toyLanding), ("gate", r.gate), ("lockIcon", null),
                 ("penguinHappySprite", null), ("starParent", r.starParent), ("starTemplate", r.starTemplate),
                 ("medalPanel", r.medalPanel), ("medal", r.medal), ("medalRays", r.medalRays), ("medalTitleRoot", r.medalTitleRoot), ("medalTitle", r.medalTitle));
-            // Indexed by ToyType. Car, drum and robot are still temporary (no art in the new style yet).
-            BindArray(r.rescue, "toySprites", S(Art + "Penguin.png"), S(Reused + "toy_car.png"), S(Art + "Teddy.png"),
-                S(Reused + "toy_drum.png"), S(Reused + "toy_robot.png"), S(Art + "Rocket.png"), S(Art + "Yoyo.png"));
+            // Indexed by ToyType (Penguin, Teddy, Rocket, Yoyo), all from Assets/ImportedAssets/Melt the ice.
+            BindArray(r.rescue, "toySprites", S(Art + "Penguin.png"), S(Art + "Teddy.png"), S(Art + "Rocket.png"), S(Art + "Yoyo.png"));
 
-            Bind(r.progress, ("toyPortrait", r.portrait), ("tilesParent", r.tilesParent), ("tileTemplate", r.tileTemplate),
-                ("iceSprite", S(IceArt)), ("thickSprite", S(ThickArt)), ("halfSprite", S(HalfArt)),
-                ("emptySprite", S(Gen + "tile_empty.png")), ("switchOffSprite", S(Gen + "switch_off.png")), ("switchOnSprite", S(Gen + "switch_on.png")));
+            Bind(r.progress, ("toyPortrait", r.portrait), ("bar", r.progressBar), ("fill", r.progressFill));
 
-            Bind(r.hudController, ("hintButton", r.hintButton), ("missionController", r.mission));
+            Bind(r.hudController, ("livesPanel", r.livesPanel), ("heart", r.livesHeart), ("livesText", r.livesText));
 
             TabSwitcher tab = mainCanvas.GetComponent<TabSwitcher>() ?? mainCanvas.AddComponent<TabSwitcher>();
             Bind(tab, ("canvasRect", (RectTransform)mainCanvas.transform));
@@ -703,7 +827,6 @@ namespace tmkoc.melttheice.EditorTools
             r.edgeGlow.gameObject.SetActive(false);
             r.dotTemplate.gameObject.SetActive(false);
             r.starTemplate.gameObject.SetActive(false);
-            r.tileTemplate.gameObject.SetActive(false);
         }
 
         private static void ArrangeRoots()

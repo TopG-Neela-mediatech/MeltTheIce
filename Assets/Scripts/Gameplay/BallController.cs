@@ -21,11 +21,24 @@ namespace tmkoc.melttheice
         [SerializeField] private IceField field;
         [SerializeField] private float radius = 26f;
         [SerializeField] private float ceilingY = 410f;
+        [Tooltip("Side wall half-width at each height (x = PlayArea y, value = half-width), traced from the background so the ball " +
+                 "bounces where the ice walls are drawn: the screen edge low down, curving in under the ledge. Empty = paddle's fieldHalfWidth.")]
+        [SerializeField] private AnimationCurve wallHalfByY = new AnimationCurve();
         [SerializeField] private float missY = -700f;
+        [Tooltip("After a miss the ball travels this far on (off the bottom of the screen) before it hides.")]
+        [SerializeField] private float missFallDistance = 1100f;
+        [SerializeField] private float missFallTime = 0.55f;
         [SerializeField] private float maxPaddleAngle = 60f;
         [Tooltip("The ball never travels flatter than this fraction of its speed vertically (no endless side-to-side loops).")]
         [SerializeField, Range(0.1f, 0.6f)] private float minVertical = 0.3f;
         [SerializeField] private float maxStep = 8f;
+
+        [Header("Ball speed")]
+        [Tooltip("Scales every level's ball speed (1 = the LevelData speed, 1.5 = default, 2 = twice as fast). " +
+                 "Can be changed while playing; the ball speeds up / slows down straight away.")]
+        [Range(0.5f, 3f)] public float ballSpeedMultiplier = 1.5f;
+        [Tooltip("Read only: the current level's designed speed (LevelData.ballSpeed) before the multiplier.")]
+        [SerializeField] private float levelBaseSpeed = 600f;
 
         private State state = State.Hidden;
         private State stateBeforeFreeze;
@@ -37,6 +50,8 @@ namespace tmkoc.melttheice
         public event Action<float> OnPaddleHit;   // contact offset -1..1
         public event Action OnMiss;
         public event Action<BounceShape> OnShapeHit;
+        /// <summary>Ball bounced off a side wall or the ceiling: contact point and the wall's normal (pointing into the field).</summary>
+        public event Action<Vector2, Vector2> OnWallHit;
 
         public State Current => state;
         public bool IsFlying => state == State.Flying;
@@ -46,9 +61,22 @@ namespace tmkoc.melttheice
         public float CeilingY => ceilingY;
         public float Speed => speed;
 
+        /// <summary>Sets the speed multiplier (e.g. from a settings slider); applies immediately.</summary>
+        public void SetSpeedMultiplier(float multiplier)
+        {
+            ballSpeedMultiplier = Mathf.Clamp(multiplier, 0.5f, 3f);
+            ApplySpeed();
+        }
+
+        private void ApplySpeed() => SetSpeed(levelBaseSpeed * ballSpeedMultiplier);
+
+        // Inspector edits in play mode take effect at once.
+        private void OnValidate() { if (Application.isPlaying) ApplySpeed(); }
+
         public void Setup(LevelData data)
         {
-            speed = data.ballSpeed;
+            levelBaseSpeed = data.ballSpeed;
+            speed = levelBaseSpeed * ballSpeedMultiplier;
             lastHit.Clear();
             Hold();
         }
@@ -115,12 +143,12 @@ namespace tmkoc.melttheice
         {
             Vector2 prev = ball.anchoredPosition;
             Vector2 p = prev + velocity * h;
-            float half = paddle.FieldHalfWidth;
+            float half = WallHalfAt(p.y);
 
             // Side walls + ceiling.
-            if (p.x - radius < -half) { p.x = -half + radius; if (velocity.x < 0) { velocity.x = -velocity.x; Tap(); } }
-            if (p.x + radius > half) { p.x = half - radius; if (velocity.x > 0) { velocity.x = -velocity.x; Tap(); } }
-            if (p.y + radius > ceilingY) { p.y = ceilingY - radius; if (velocity.y > 0) { velocity.y = -velocity.y; Tap(); } }
+            if (p.x - radius < -half) { p.x = -half + radius; if (velocity.x < 0) { velocity.x = -velocity.x; Tap(new Vector2(-half, p.y), Vector2.right); } }
+            if (p.x + radius > half) { p.x = half - radius; if (velocity.x > 0) { velocity.x = -velocity.x; Tap(new Vector2(half, p.y), Vector2.left); } }
+            if (p.y + radius > ceilingY) { p.y = ceilingY - radius; if (velocity.y > 0) { velocity.y = -velocity.y; Tap(new Vector2(p.x, ceilingY), Vector2.down); } }
 
             // Paddle (a pill shape). Tested every sub-step against where the paddle is NOW, from any direction, so a
             // paddle that slides under the ball a moment late, swipes in from the side or meets it on the very end
@@ -184,22 +212,33 @@ namespace tmkoc.melttheice
                         OnShapeHit?.Invoke(best);
                     }
                 }
-                // A solid pushed the ball into a wall: keep it inside.
-                p.x = Mathf.Clamp(p.x, -half + radius, half - radius);
+                // A solid pushed the ball into a wall: keep it inside (walls curve, so use the width at the new height).
                 p.y = Mathf.Min(p.y, ceilingY - radius);
+                half = WallHalfAt(p.y);
+                p.x = Mathf.Clamp(p.x, -half + radius, half - radius);
             }
 
             ball.anchoredPosition = p;
 
             if (p.y < missY)
             {
+                // Missed: the ball keeps going along its path and drops off the bottom of the screen, then hides.
+                // (Hold / Hide kill this tween, so the next serve or the end of the level take over cleanly.)
+                Vector2 dir = velocity.sqrMagnitude > 1f ? velocity.normalized : Vector2.down;
                 state = State.Hidden;
                 velocity = Vector2.zero;
+                ball.DOKill();
+                ball.DOAnchorPos(p + dir * missFallDistance, missFallTime).SetEase(Ease.InQuad)
+                    .OnComplete(() => { if (state == State.Hidden) ball.gameObject.SetActive(false); });
                 OnMiss?.Invoke();
             }
         }
 
-        private void Tap() => GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.WallTap);
+        private void Tap(Vector2 at, Vector2 normal)
+        {
+            GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.WallTap);
+            OnWallHit?.Invoke(at, normal);
+        }
 
         // Constant speed, never too flat.
         private void EnforceAngle()
@@ -230,6 +269,15 @@ namespace tmkoc.melttheice
             float lo = -paddle.FieldHalfWidth + radius, hi = paddle.FieldHalfWidth - radius, w = hi - lo;
             float u = Mathf.Repeat(x - lo, 2f * w);
             return lo + (u <= w ? u : 2f * w - u);
+        }
+
+        public void SetMissY(float y) => missY = y;
+
+        /// <summary>Side wall half-width for a ball centred at height y (checks the ball's upper half too, where the walls curve in).</summary>
+        public float WallHalfAt(float y)
+        {
+            if (wallHalfByY == null || wallHalfByY.length == 0) return paddle.FieldHalfWidth;
+            return Mathf.Min(wallHalfByY.Evaluate(y), wallHalfByY.Evaluate(y + radius * 0.7f));
         }
 
         public void SetSpeed(float newSpeed)

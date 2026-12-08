@@ -35,6 +35,7 @@ namespace tmkoc.melttheice.EditorTools
             drops = catches = misses = through = 0; levelSlot = 0;
             perStrategyDrops = new int[6]; perStrategyThrough = new int[6];
             log.Clear();
+            MeltMissionController.TestInfiniteLives = true;   // the bots miss on purpose; keep the level going
             SessionState.EraseString("MeltTheIcePaddleStress");
             LoadLevel();
             EditorApplication.update -= Tick;
@@ -84,6 +85,7 @@ namespace tmkoc.melttheice.EditorTools
                 loading = false;
             }
 
+            if (ball.Current == BallController.State.Held) paddle.TargetX = paddle.X;   // touch: serve the ball
             if (!ball.IsFlying) { prevVy = 0f; return; }
 
             Vector2 bp = ball.Position;
@@ -154,6 +156,7 @@ namespace tmkoc.melttheice.EditorTools
         static void Finish()
         {
             EditorApplication.update -= Tick;
+            MeltMissionController.TestInfiniteLives = false;
             hooked = null;
             var sb = new StringBuilder();
             sb.AppendLine($"[PaddleStress] drops {drops}, catches {catches}, misses {misses}, PASS-THROUGH {through}");

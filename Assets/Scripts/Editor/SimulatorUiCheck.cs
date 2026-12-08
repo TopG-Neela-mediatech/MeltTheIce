@@ -20,10 +20,9 @@ namespace tmkoc.melttheice.EditorTools
         const BindingFlags BF = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         // Paths under MainCanvas. HUD items must stay inside the safe area.
-        static readonly string[] HudPaths = { "HUD/PlayschoolBackButton", "HUD/HintButton", "HUD/TimerPanel" };
+        static readonly string[] HudPaths = { "HUD/TopBar/PlayschoolBackButton", "HUD/TopBar/ProgressPanel", "HUD/TopBar/LivesPanel", "HUD/TopBar/TimerPanel" };
         static readonly string[] PlayPaths =
         {
-            "LevelMain/PlayArea/ProgressPanel",
             "LevelMain/PlayArea/Arena/IceDoor",
             "LevelMain/PlayArea/Paddle",
         };

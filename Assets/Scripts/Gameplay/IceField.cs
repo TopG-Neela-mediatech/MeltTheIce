@@ -81,6 +81,7 @@ namespace tmkoc.melttheice
         [SerializeField] private float dropletFallSpeed = 1100f;
         [Tooltip("Droplets fall into the pool painted at the bottom of the background.")]
         [SerializeField] private float dropletFloorY = -800f;
+        public void SetDropletFloor(float y) => dropletFloorY = y;
         [SerializeField] private Color heatColour = new Color(1f, 0.55f, 0.12f, 0.95f);
         [SerializeField] private Color warmTint = new Color(1f, 0.93f, 0.88f, 1f);
         [SerializeField] private float fieldHalfWidth = 480f;
@@ -127,7 +128,7 @@ namespace tmkoc.melttheice
             {
                 if (data.frameMoves)
                 {
-                    Image frameRail = Sliced("FrameRail", fieldLayer, railSprite, new Vector2(0f, data.framePos.y - 82f),
+                    Image frameRail = Sliced("FrameRail", fieldLayer, railSprite, new Vector2(0f, data.framePos.y - data.frameRailDrop),
                         new Vector2(Mathf.Min(fieldHalfWidth * 2f - 20f, 720f + data.frameRange * 2f), 26f));
                     frameRail.color = new Color(1f, 1f, 1f, 0.9f);
                 }
@@ -296,6 +297,7 @@ namespace tmkoc.melttheice
         {
             IceBlock b = blocks[i];
             if (b.Melted || cleared) return;
+            Haptics.Light();
             b.hp--;
             doneHits++;
             b.rect.DOKill(true);

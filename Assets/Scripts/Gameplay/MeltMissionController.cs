@@ -16,15 +16,26 @@ namespace tmkoc.melttheice
         [SerializeField] private AssistController assist;
         [SerializeField] private RescueSequence rescue;
         [SerializeField] private ProgressPanel progress;
-        [SerializeField] private float launchDelay = 1.2f;
+        [SerializeField] private HUDController hud;
+        [SerializeField] private ConfettiBurst confetti;
+        [Header("Lives")]
+        [Tooltip("Lives at the start of each level. A miss costs one; lives are never gained back.")]
+        [SerializeField] private int startLives = 3;
+        [Tooltip("The ball waits on the paddle until the child touches / slides the paddle, but at least this long.")]
+        [SerializeField] private float minServeDelay = 0.3f;
         [SerializeField] private float missReturnDelay = 1.1f;
 
         private Coroutine flowRoutine;
         private Coroutine ballRoutine;
         private bool levelActive;
         private bool firstCatchSaid;
+        private int lives;
+
+        /// <summary>Editor tests only: misses never cost a life.</summary>
+        public static bool TestInfiniteLives;
 
         public bool LevelActive => levelActive;
+        public int Lives => lives;
 
         private void Start()
         {
@@ -57,16 +68,19 @@ namespace tmkoc.melttheice
         {
             levelActive = false;
             firstCatchSaid = false;
+            lives = Mathf.Max(1, startLives);
+            if (hud != null) hud.SetLives(lives, false);
             LevelManager levelManager = GameManager.Instance.LevelManager;
             LevelData data = levelManager.CurrentLevelData;
 
             GameManager.Instance.SoundManager.ResetThrottles();
+            if (confetti != null) confetti.Clear();
             rescue.ResetScene(data);
             field.Build(data);
             paddle.Setup(data);
             ball.Setup(data);
             progress.Setup(field, rescue.ToySprite(data.toy));
-            assist.ResetLevel(levelManager.currentLevelIndex == 0);
+            assist.ResetLevel();
             levelManager.HideTimer();
 
             // Wait for the level to start (it is delayed while the story plays); handles either Start order.
@@ -97,7 +111,8 @@ namespace tmkoc.melttheice
             GameManager.Instance.SoundManager.PlayLevelIntro(levelManager.currentLevelIndex);
             yield return new WaitForSeconds(0.3f);
             FocusIntro(levelManager.CurrentLevelData.introFocus);
-            ballRoutine = StartCoroutine(LaunchAfter(launchDelay));
+            assist.StartIdleWatch(levelManager.currentLevelIndex == 0);
+            ballRoutine = StartCoroutine(Serve(minServeDelay));
             flowRoutine = null;
         }
 
@@ -114,10 +129,14 @@ namespace tmkoc.melttheice
             }
         }
 
-        private IEnumerator LaunchAfter(float delay)
+        // The ball sits on the paddle and goes as soon as the child touches / slides the paddle (a touch that is still
+        // held from before also counts).
+        private IEnumerator Serve(float minDelay)
         {
             ball.Hold();
-            yield return new WaitForSeconds(delay);
+            float heldAt = Time.time;
+            yield return new WaitForSeconds(minDelay);
+            while (levelActive && paddle.LastInteractTime < heldAt && !paddle.PointerHeld) yield return null;
             if (!levelActive) yield break;
             float spread = GameManager.Instance.LevelManager.CurrentLevelData.launchSpread;
             ball.Launch(Random.Range(-spread, spread));
@@ -138,11 +157,23 @@ namespace tmkoc.melttheice
         private void OnIceChanged(IceField.IceBlock block) => assist.OnUsefulHit();
         private void OnSwitchChanged(IceField.SwitchTarget s) { if (s.on) assist.OnUsefulHit(); }
 
-        // A missed ball rolls back through the chute after a short pause; nothing melted is lost.
+        // A missed ball costs a life and comes back after a short pause; nothing melted is lost. With no lives left the
+        // level is lost and the shared retry pop-up restarts it.
         private void OnMiss()
         {
             if (!levelActive) return;
             GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Miss);
+            if (!TestInfiniteLives)
+            {
+                lives = Mathf.Max(0, lives - 1);
+                if (hud != null) hud.SetLives(lives, true);
+                if (lives == 0)
+                {
+                    GameManager.Instance.SoundManager.PlayOutOfLives();
+                    GameManager.Instance.InvokeLevelLose();
+                    return;
+                }
+            }
             GameManager.Instance.SoundManager.PlayMiss();
             assist.OnMiss();
             if (ballRoutine != null) StopCoroutine(ballRoutine);
@@ -153,7 +184,7 @@ namespace tmkoc.melttheice
         {
             yield return new WaitForSeconds(missReturnDelay);
             if (!levelActive) yield break;
-            ballRoutine = StartCoroutine(LaunchAfter(0.8f));
+            ballRoutine = StartCoroutine(Serve(0.4f));
         }
 
         // Level 7: pause the ball while the divider slides away and the rear ice is shown.
@@ -186,7 +217,7 @@ namespace tmkoc.melttheice
             flowRoutine = StartCoroutine(CompleteRoutine());
         }
 
-        // Out of time (timed levels only): freeze; the retry pop-up restarts the level.
+        // Out of lives (or out of time on a timed level): freeze; the retry pop-up restarts the level.
         private void OnLevelLose()
         {
             if (!levelActive) return;
@@ -210,21 +241,15 @@ namespace tmkoc.melttheice
             field.FadeOutField(0.5f); // clears the stage (bumpers, rails, latches) for the toy's hop and dance
             yield return new WaitForSeconds(0.5f);
 
+            // Level won: confetti while the door melts and the toy hops out.
+            if (confetti != null) confetti.Play();
+            GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Confetti);
             LevelData data = levelManager.CurrentLevelData;
             yield return rescue.Play(data.toy);
             if (!string.IsNullOrEmpty(data.medalTitle))
                 yield return rescue.ShowMedal(data.medalTitle, levelManager.IsLastLevel);
             flowRoutine = null;
             GameManager.Instance.InvokeLevelWin();
-        }
-
-        /// <summary>Hint button: replay the level's instruction and show the aim cue.</summary>
-        public void OnHint()
-        {
-            if (!levelActive) return;
-            GameManager.Instance.SoundManager.StopVoice();
-            GameManager.Instance.SoundManager.PlayLevelIntro(GameManager.Instance.LevelManager.currentLevelIndex);
-            assist.ShowCue(false);
         }
 
         private void OnDestroy()
