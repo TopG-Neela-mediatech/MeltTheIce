@@ -84,14 +84,13 @@ Scripts
 Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6. Smiling, clear and slow, short lines. Never scolding: misses and lost levels are always encouraging. No line says a level number.
 
 
-### Opening story (first launch only; the slide captions in the builder's BuildStory() are the same text)
+### Opening story (first launch only; 3 slides, pictures story_1-3.png; the captions in the builder's BuildStory() are the same text)
 
 | Key | Line | Emotion |
 |---|---|---|
-| `slide1` | "Look! Tappu's penguin waddles into the ice palace!" | Cheerful |
-| `slide2` | "Oh no! The cooling machine froze all the toys!" | Informative |
-| `slide3` | "Iyer's warming machine shoots a hot lava ball!" | Excited |
-| `slide4` | "Bounce the lava ball and melt the ice!" | Encouraging |
+| `slide1` | "Brrr! The toys got stuck inside the ice! Let's help them!" | Encouraging |
+| `slide2` | "Iyer has a hot lava ball. It can melt the ice!" | Excited |
+| `slide3` | "Slide the paddle and bounce the ball. Melt the ice and free the toys!" | Encouraging |
 
 ### Level intros (toy + objective in one line, never a level number; toys: penguin, teddy, yoyo, rocket, penguin, teddy, rocket, yoyo, teddy, penguin)
 
@@ -194,7 +193,7 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 
 | Key(s) | Plays when | Called from |
 |---|---|---|
-| `slide1`-`slide4` | Opening story, first launch only: Tappu's penguin walks in, the toys freeze, Iyer's warming machine, how to play | `StoryController` -> `SoundManager.PlayIntroSlide(i)` |
+| `slide1`-`slide3` | Opening story, first launch only: the toys are frozen in ice, Iyer's hot lava ball, how to play | `StoryController` -> `SoundManager.PlayIntroSlide(i)` |
 | `levelintro1`-`levelintro10` | Start of each level (indexed by level). | `MeltMissionController.IntroRoutine` -> `PlayLevelIntro(index)` |
 | `firstcatch` | First paddle catch of the first level | `MeltMissionController.OnPaddleHit` -> `PlayFirstCatch()` |
 | `melt1`-`melt5` | The ball hits an ice block and it melts away (random, never the same twice in a row; throttled, only if quiet) | `IceField.HitIce` -> `PlayMelt()` |
@@ -219,7 +218,6 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 slide1
 slide2
 slide3
-slide4
 levelintro1
 levelintro2
 levelintro3

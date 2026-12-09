@@ -14,32 +14,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slides:
   - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 59d9807998daa82419826b360674fe15, type: 3}
-    captionText: Look! Tappu's penguin waddles into the ice palace!
+    foregroundSprite: {fileID: 21300000, guid: 7a519bf1ff9f51440b77976e23ac379b, type: 3}
+    captionText: Brrr! The toys got stuck inside the ice! Let's help them!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
   - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 134596341f889e5478ed7f686e85c0e6, type: 3}
-    captionText: Oh no! The cooling machine froze all the toys!
+    foregroundSprite: {fileID: 21300000, guid: c9dda6a9892e1234abbc77f87d20634b, type: 3}
+    captionText: Iyer has a hot lava ball. It can melt the ice!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
   - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 0276a7ecd8650204cbe190f25dcce5fb, type: 3}
-    captionText: Iyer's warming machine shoots a hot lava ball!
-    displayDuration: 4
-    transitionIn: 0
-    transitionOut: 1
-    narrationClip: {fileID: 0}
-    slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 1329874323994186159, guid: 5b4af380bad17b146bffb9172792d33a, type: 3}
-    captionText: Bounce the lava ball and melt the ice!
+    foregroundSprite: {fileID: 21300000, guid: 6d9fa642be5a84d4ab55c12da87c7b1f, type: 3}
+    captionText: Slide the paddle and bounce the ball. Melt the ice and free the
+      toys!
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1

@@ -39,6 +39,7 @@ different shape or margin).
 | Flame | `Generated/flame.png` 128x192 white teardrop | Not used any more (ball flame tongues were removed; the ball now has an orange glow + ember trail) | Generated |
 | Snowflake | `Generated/snowflake.png` 64x64 soft dot | Full-screen snowfall + paddle-hit sparks | Generated |
 | Ring | `Generated/ring.png` 128x128 soft ring | Paddle-hit flash | Generated |
+| Story pictures | `Generated/story_1-3.png` 1520x1800, transparent | Opening story: toys frozen in ice cubes / Iyer + glowing lava ball / paddle bouncing the ball up to the ice. Built from existing art by `Docs/Tools/make_story_slides.py`; an artist can repaint them at the same size | Generated (composite) |
 | Confetti | small paper pieces | Level-won confetti (plain rectangles + `Circle.png`, coloured in code) | Generated in code |
 | (optional) melt frames / splash | | A few frames of a block melting, a splash in the pool | done with tweens + steam now |
 

@@ -157,7 +157,7 @@ namespace tmkoc.melttheice
     [System.Serializable]
     public class AudioMapper
     {
-        public string[] introSlides = { "slide1", "slide2", "slide3", "slide4" };
+        public string[] introSlides = { "slide1", "slide2", "slide3" };
         public string[] outroSlides = { "outro1" };
         public string[] levelIntros = { "levelintro1", "levelintro2", "levelintro3", "levelintro4", "levelintro5",
                                         "levelintro6", "levelintro7", "levelintro8", "levelintro9", "levelintro10" };

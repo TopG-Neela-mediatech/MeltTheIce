@@ -8,11 +8,10 @@ OUT = os.path.join(ROOT, "AudioXL", "Melt the Ice - Audio Script.xlsx")
 A = "melttheice"
 
 ROWS = [
-    "## Opening story (first launch only; the slide captions in the builder's BuildStory() are the same text)",
-    ("Look! Tappu's penguin waddles into the ice palace!", "Cheerful", "slide1"),
-    ("Oh no! The cooling machine froze all the toys!", "Informative", "slide2"),
-    ("Iyer's warming machine shoots a hot lava ball!", "Excited", "slide3"),
-    ("Bounce the lava ball and melt the ice!", "Encouraging", "slide4"),
+    "## Opening story (first launch only; 3 slides, pictures story_1-3.png; the captions in the builder's BuildStory() are the same text)",
+    ("Brrr! The toys got stuck inside the ice! Let's help them!", "Encouraging", "slide1"),
+    ("Iyer has a hot lava ball. It can melt the ice!", "Excited", "slide2"),
+    ("Slide the paddle and bounce the ball. Melt the ice and free the toys!", "Encouraging", "slide3"),
     "## Level intros (toy + objective in one line, never a level number; toys: penguin, teddy, yoyo, rocket, penguin, teddy, rocket, yoyo, teddy, penguin)",
     ("The penguin is frozen! Bounce the ball to melt the ice.", "Encouraging", "levelintro1"),
     ("Free Teddy! Use the paddle's edge to aim at the sides.", "Informative", "levelintro2"),

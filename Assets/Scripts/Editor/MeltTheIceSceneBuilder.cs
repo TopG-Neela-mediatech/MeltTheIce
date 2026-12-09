@@ -380,13 +380,13 @@ namespace tmkoc.melttheice.EditorTools
             return levels;
         }
 
-        // Captions match the voice lines slide1-4 / outro1 in AudioXL (Docs/Tools/make_audio_script.py).
+        // Captions match the voice lines slide1-3 / outro1 in AudioXL (Docs/Tools/make_audio_script.py).
         private static StoryData BuildStory() => BuildStoryData("MeltTheIceStory", new (string, string)[]
         {
-            (Art + "Penguin.png", "Look! Tappu's penguin waddles into the ice palace!"),
-            (IceArt, "Oh no! The cooling machine froze all the toys!"),
-            (Reused + "Iyer.png", "Iyer's warming machine shoots a hot lava ball!"),
-            (BallArt, "Bounce the lava ball and melt the ice!"),
+            // Pictures built from the game's own art by Docs/Tools/make_story_slides.py.
+            (Gen + "story_1.png", "Brrr! The toys got stuck inside the ice! Let's help them!"),
+            (Gen + "story_2.png", "Iyer has a hot lava ball. It can melt the ice!"),
+            (Gen + "story_3.png", "Slide the paddle and bounce the ball. Melt the ice and free the toys!"),
         });
 
         // Ending story: after the last rescue, before the game-end panel.
