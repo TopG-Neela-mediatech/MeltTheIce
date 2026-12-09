@@ -262,21 +262,21 @@ outro1
 
 ## 5. Music + SFX
 
-Temporary clips are wired now (copied from Robot Rescue, plus generated sizzle / melt / confetti sounds in `Assets/ImportedAssets/00Sounds/`); swap in the suggested files.
+Placeholder clips borrowed from other Playschool projects are wired now (in `Assets/ImportedAssets/00Sounds/`, set by the scene builder's sound setup). A type with two clips picks one at random. Swap in the suggested final files when they arrive.
 
-| Type | When | Temp clip | Suggested final file |
+| Type | When | Placeholder clip (source project) | Suggested final file |
 |---|---|---|---|
-| BGM | Loops from level start | `BGM.mp3` | `bgm_melttheice_workshop.mp3` (light, playful, cool/wintery) |
-| `Click` | (spare UI click) | `Click.mp3` | `sfx_ui_click.mp3` |
-| `PaddleBounce` | Ball hits the paddle | `Click.mp3` | `sfx_paddle_bounce_soft.mp3` |
-| `WallTap` | Ball hits a side wall / ceiling / grey wall | `Click.mp3` (quiet) | `sfx_wall_tap.mp3` |
-| `BumperKnock` | Ball hits a stone bumper or the divider | `Incorrect.mp3` (quiet) | `sfx_stone_knock.mp3` (distinct rock knock) |
-| `IceHit` | Lava ball hits ice (with the heat glow + steam) | `sfx_ice_sizzle.wav` (generated) | `sfx_ice_hit_sizzle.mp3` (short hot sizzle) |
-| `IceMelt` | A block melts away; also the ice door melting at the rescue | `sfx_ice_melt.wav` (generated) | `sfx_ice_melt_drip.mp3` (sizzle + drip) |
-| `Latch` | A latch slides open | `Click.mp3` | `sfx_latch_click.mp3` |
-| `Switch` | Ball hits a switch | `Correct.mp3` | `sfx_switch_click.mp3` |
-| `Miss` | Ball falls past the paddle into the pool (a heart is lost) | `Incorrect.mp3` | `sfx_ball_splash_hiss.mp3` (soft splash + hiss, not a fail sound) |
-| `Confetti` | Level won: confetti bursts from the bottom corners | `sfx_confetti.wav` (generated) | `sfx_confetti_pop.mp3` (party popper + sparkle) |
-| `Launch` | The ball leaves the paddle (as soon as the child touches / slides the paddle) | `Click.mp3` | `sfx_ball_launch_pop.mp3` |
-| `Gate` | Ice door melts open / divider slides | `Siren.mp3` (quiet) | `sfx_door_open.mp3` |
-| `Cheer` | Toy freed, medal | `Correct.mp3` | `sfx_rescue_cheer.mp3`, `sfx_windup_dance.mp3` |
+| BGM | Loops from level start | `bgm_playful.mp3` (TugOfWar: Chetan Game BGM 115 BPM, 67 s loop) | `bgm_melttheice_workshop.mp3` (light, playful, cool/wintery) |
+| `Click` | (spare UI click) | `sfx_button_click.mp3` (GravityRunner: ButtonClick) | `sfx_ui_click.mp3` |
+| `PaddleBounce` | Ball hits the paddle | `sfx_paddle_bounce.mp3` (TugOfWar: Hit) | `sfx_paddle_bounce_soft.mp3` |
+| `WallTap` | Ball hits a side wall / ceiling / grey wall | `sfx_paddle_bounce.mp3`, quiet | `sfx_wall_tap.mp3` |
+| `BumperKnock` | Ball hits a stone bumper or the divider | `sfx_bumper_knock.wav` (Epic Toon FX: target_hit) | `sfx_stone_knock.mp3` (distinct rock knock) |
+| `IceHit` | Lava ball hits ice (with the heat glow + steam) | `sfx_ice_crack.wav` (Epic Toon FX: explosion_frost), `sfx_ice_sizzle.wav` (generated) | `sfx_ice_hit_sizzle.mp3` (short hot sizzle) |
+| `IceMelt` | A block melts away | `sfx_ice_splash.wav` (Epic Toon FX: explosion_liquid), `sfx_ice_melt.wav` (generated) | `sfx_ice_melt_drip.mp3` (sizzle + drip) |
+| `Latch` | A latch slides open | `sfx_latch.mp3` (Sum Blocks: Number Placing SFX 2) | `sfx_latch_click.mp3` |
+| `Switch` | Ball hits a switch | `sfx_switch_chime.mp3` (SonuLittleButterfly: Correct_Chime) | `sfx_switch_click.mp3` |
+| `Miss` | Ball falls past the paddle into the pool (a heart is lost) | `sfx_miss.mp3` (Sum Blocks: Wrong Sfx 5, soft) | `sfx_ball_splash_hiss.mp3` (soft splash + hiss, not a fail sound) |
+| `Confetti` | Level won: confetti bursts from the bottom corners | `sfx_win.mp3` (TugOfWar: WIN sound effect) | `sfx_confetti_pop.mp3` (party popper + sparkle) |
+| `Launch` | The ball leaves the paddle | `sfx_launch_fireball.wav` (Epic Toon FX: shoot_fireball) | `sfx_ball_launch_pop.mp3` |
+| `Gate` | Ice door melts open / divider slides | `sfx_gate_sparkle.wav` (Epic Toon FX: explosion_sparkle2) | `sfx_door_open.mp3` |
+| `Cheer` | Toy freed, medal | `sfx_kids_cheer.mp3` (CountWithMe: Kids Cheer SFX) | `sfx_rescue_cheer.mp3`, `sfx_windup_dance.mp3` |

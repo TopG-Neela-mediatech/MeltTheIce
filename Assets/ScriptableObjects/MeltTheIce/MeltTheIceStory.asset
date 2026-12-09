@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slides:
   - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 7a519bf1ff9f51440b77976e23ac379b, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 785b2280780bd624c940b7d99bbdf212, type: 3}
     captionText: Brrr! The toys got stuck inside the ice! Let's help them!
     displayDuration: 4
     transitionIn: 0
@@ -22,7 +22,7 @@ MonoBehaviour:
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
   - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: c9dda6a9892e1234abbc77f87d20634b, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 84649705e8758c0448362e12ad7844ae, type: 3}
     captionText: Iyer has a hot lava ball. It can melt the ice!
     displayDuration: 4
     transitionIn: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
   - backgroundSprite: {fileID: 21300000, guid: dad120c86d26a404f8022a41231a4833, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 6d9fa642be5a84d4ab55c12da87c7b1f, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 7e290f54147af5349bf93cf96245a58c, type: 3}
     captionText: Slide the paddle and bounce the ball. Melt the ice and free the
       toys!
     displayDuration: 4

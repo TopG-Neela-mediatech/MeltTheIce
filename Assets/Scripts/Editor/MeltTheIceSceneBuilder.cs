@@ -383,10 +383,10 @@ namespace tmkoc.melttheice.EditorTools
         // Captions match the voice lines slide1-3 / outro1 in AudioXL (Docs/Tools/make_audio_script.py).
         private static StoryData BuildStory() => BuildStoryData("MeltTheIceStory", new (string, string)[]
         {
-            // Pictures built from the game's own art by Docs/Tools/make_story_slides.py.
-            (Gen + "story_1.png", "Brrr! The toys got stuck inside the ice! Let's help them!"),
-            (Gen + "story_2.png", "Iyer has a hot lava ball. It can melt the ice!"),
-            (Gen + "story_3.png", "Slide the paddle and bounce the ball. Melt the ice and free the toys!"),
+            // Storyboard pictures painted from the reference composites (Docs/Tools/make_story_slides.py).
+            (Art + "Storyboard 1.png", "Brrr! The toys got stuck inside the ice! Let's help them!"),
+            (Art + "Storyboard 2.png", "Iyer has a hot lava ball. It can melt the ice!"),
+            (Art + "Storyboard 3.png", "Slide the paddle and bounce the ball. Melt the ice and free the toys!"),
         });
 
         // Ending story: after the last rescue, before the game-end panel.
@@ -638,29 +638,32 @@ namespace tmkoc.melttheice.EditorTools
 
             AudioSource bgm = new GameObject("BGMSource").AddComponent<AudioSource>();
             bgm.transform.SetParent(r.soundManager.transform, false);
-            bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "BGM.mp3");
-            bgm.loop = true; bgm.playOnAwake = false; bgm.volume = 0.35f;
+            bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "bgm_playful.mp3");   // TugOfWar "Chetan Game BGM_115 BPM_C Maj"
+            bgm.loop = true; bgm.playOnAwake = false; bgm.volume = 0.45f;
             AudioSource sfx = new GameObject("SFXSource").AddComponent<AudioSource>();
             sfx.transform.SetParent(r.soundManager.transform, false);
             sfx.playOnAwake = false;
             Bind(r.soundManager, ("bgmSource", bgm), ("sfxSource", sfx));
 
-            // Temporary clips; final names are listed in AudioXL/Melt the Ice - Audio Script.md.
+            // Placeholder clips borrowed from other Playschool projects (sources in AudioXL/Melt the Ice - Audio Script.md).
+            // A type with several entries picks one at random.
             var sfxList = new (SoundManager.SfxType type, string clip, float volume)[]
             {
-                (SoundManager.SfxType.Click, "Click.mp3", 1f),
-                (SoundManager.SfxType.PaddleBounce, "Click.mp3", 0.55f),
-                (SoundManager.SfxType.WallTap, "Click.mp3", 0.2f),
-                (SoundManager.SfxType.BumperKnock, "Incorrect.mp3", 0.35f),
+                (SoundManager.SfxType.Click, "sfx_button_click.mp3", 0.8f),
+                (SoundManager.SfxType.PaddleBounce, "sfx_paddle_bounce.mp3", 0.6f),
+                (SoundManager.SfxType.WallTap, "sfx_paddle_bounce.mp3", 0.22f),
+                (SoundManager.SfxType.BumperKnock, "sfx_bumper_knock.wav", 0.4f),
+                (SoundManager.SfxType.IceHit, "sfx_ice_crack.wav", 0.5f),
                 (SoundManager.SfxType.IceHit, "sfx_ice_sizzle.wav", 0.8f),
+                (SoundManager.SfxType.IceMelt, "sfx_ice_splash.wav", 0.8f),
                 (SoundManager.SfxType.IceMelt, "sfx_ice_melt.wav", 0.9f),
-                (SoundManager.SfxType.Latch, "Click.mp3", 1f),
-                (SoundManager.SfxType.Switch, "Correct.mp3", 0.8f),
-                (SoundManager.SfxType.Miss, "Incorrect.mp3", 0.5f),
-                (SoundManager.SfxType.Launch, "Click.mp3", 0.4f),
-                (SoundManager.SfxType.Gate, "Siren.mp3", 0.3f),
-                (SoundManager.SfxType.Cheer, "Correct.mp3", 1f),
-                (SoundManager.SfxType.Confetti, "sfx_confetti.wav", 0.9f),
+                (SoundManager.SfxType.Latch, "sfx_latch.mp3", 1f),
+                (SoundManager.SfxType.Switch, "sfx_switch_chime.mp3", 1f),
+                (SoundManager.SfxType.Miss, "sfx_miss.mp3", 1f),
+                (SoundManager.SfxType.Launch, "sfx_launch_fireball.wav", 0.45f),
+                (SoundManager.SfxType.Gate, "sfx_gate_sparkle.wav", 0.7f),
+                (SoundManager.SfxType.Cheer, "sfx_kids_cheer.mp3", 0.7f),
+                (SoundManager.SfxType.Confetti, "sfx_win.mp3", 1f),
             };
             var so = new SerializedObject(r.soundManager);
             var arr = so.FindProperty("sfxData");
@@ -689,22 +692,49 @@ namespace tmkoc.melttheice.EditorTools
             scaler.matchWidthOrHeight = 0f;
             foreach (TextMeshProUGUI t in root.GetComponentsInChildren<TextMeshProUGUI>(true)) t.font = font;
 
-            // Portrait layout: picture in the middle, caption card near the bottom, dots under it.
+            // Portrait layout, all on top of the game background: the storyboard picture (aspect kept) fills the
+            // upper part, the caption sits straight on the BG under it (no card), dots under that.
             Transform fg = FindDeep(root.transform, "Image_Foreground");
             if (fg != null)
             {
                 var rt = (RectTransform)fg;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = new Vector2(0, 160);
-                rt.sizeDelta = new Vector2(760, 900);
+                rt.anchoredPosition = new Vector2(0, 120);
+                rt.sizeDelta = new Vector2(900, 1280);
+                var img = fg.GetComponent<Image>();
+                img.preserveAspect = true;
+                var sh = fg.GetComponent<Shadow>() ?? fg.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0f, 0.25f, 0.5f, 0.3f);
+                sh.effectDistance = new Vector2(0f, -12f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rt);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(img);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sh);
             }
             Transform cap = FindDeep(root.transform, "Caption_BG");
             if (cap != null)
             {
                 var rt = (RectTransform)cap;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
-                rt.anchoredPosition = new Vector2(0, 170);
-                rt.sizeDelta = new Vector2(980, 300);
+                rt.anchoredPosition = new Vector2(0, 240);
+                rt.sizeDelta = new Vector2(1000, 230);
+                var card = cap.GetComponent<Image>();
+                if (card != null)
+                {
+                    card.color = new Color(1f, 1f, 1f, 0f);   // invisible: the text is drawn on the game BG
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(card);   // prefab instance: save the override
+                }
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rt);
+            }
+            Transform capText = FindDeep(root.transform, "Text_Caption");
+            if (capText != null)
+            {
+                var t = capText.GetComponent<TextMeshProUGUI>();
+                t.font = font;                                              // Poppins
+                t.color = new Color32(0x00, 0x84, 0xF0, 0xFF);              // #0084F0
+                t.enableAutoSizing = true; t.fontSizeMin = 34; t.fontSizeMax = 54;
+                t.alignment = TextAlignmentOptions.Center;
+                t.textWrappingMode = TextWrappingModes.Normal;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(t);
             }
             Transform dots = FindDeep(root.transform, "Panel_SlideDots");
             if (dots != null)
@@ -723,8 +753,10 @@ namespace tmkoc.melttheice.EditorTools
                 skipImg.color = Color.white;
                 skipImg.preserveAspect = true;
                 var rt = (RectTransform)skip;
-                Corner(rt, new Vector2(1f, 1f), new Vector2(-40f, -40f));
+                Corner(rt, new Vector2(1f, 1f), new Vector2(-36f, -8f));
                 rt.sizeDelta = Fit(skipImg.sprite, new Vector2(110, 110));
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rt);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(skipImg);
                 foreach (TextMeshProUGUI t in skip.GetComponentsInChildren<TextMeshProUGUI>(true)) t.gameObject.SetActive(false);
                 if (skip.GetComponent<SafeAreaFitter>() == null)
                 {
