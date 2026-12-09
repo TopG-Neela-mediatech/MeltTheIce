@@ -1,0 +1,137 @@
+ManifestFileVersion: 0
+UnityVersion: 6000.0.77f1
+CRC: 1833308123
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: af11d3645e8e5ac2d86edbce3e2da7d6
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: a989367914c171cf83aa2516318c40c4
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: 5a797be9031df2cd8a3eace86a063c7a
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 20
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+- Class: 81
+  Script: {instanceID: 0}
+- Class: 82
+  Script: {instanceID: 0}
+- Class: 83
+  Script: {instanceID: 0}
+- Class: 104
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: f0fa740b7fbf8c64295f157a79a44e7b, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: dfb212803d543c64a9c208911c29e918, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: f1ec92f315b94ff4aaa1400bff83faa5, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 050a91b1104db7846a01dfcd66c226c9, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 7d2a27f0c15a55e4693e550095707371, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 4be7a7af6ee184d4fa5fab8434563395, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 5413de59b8e8b5b4a946e0b268651f2b, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: fc466f932e1365446b2a41087e8c80c9, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 85cec7ac5e440174a84ac1b9f72a6dfd, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: a0ce80c06832d4a49a2a30ece9fb2df6, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 2ad2f29aeb0ce1c4badfcd67bd9d80ee, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: e6f1a8ca56d5da9458aca39accb168ec, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 172b0cf2087cc3f49852895ea301c870, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 0de0d2a8eb5ae044990759fc626f486b, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 5687d65f8a61cd44398c2c1d2e51da62, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 632c6599d64204342bd66ca4d1b3f1ac, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: d522dc0fc6070184c8a8072d2d876432, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 832815e85ec02eb40a95ebf37031b451, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 3bb4cada83009c949888d7c3ba1cbf98, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: bb8e2f326295c074aa05e81f64f4a8ad, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 488da5873a88e134984b6acad1c14328, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 8647e7545c290d648923ec9a202c06b3, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: a71dbd2330264ee40af538d32add362f, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: c65a5e7444b71ee41a54e8d7ae47da95, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 71c1514a6bd24e1e882cebbe1904ce04, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: be80bbda960a04446b060e5d8c09b9de, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: c66cad9ce89503a4bb304dae3fe960c5, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+- Class: 157
+  Script: {instanceID: 0}
+- Class: 196
+  Script: {instanceID: 0}
+- Class: 213
+  Script: {instanceID: 0}
+- Class: 222
+  Script: {instanceID: 0}
+- Class: 223
+  Script: {instanceID: 0}
+- Class: 224
+  Script: {instanceID: 0}
+- Class: 225
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Scenes/MeltTheIce.unity
+Dependencies: []
