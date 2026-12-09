@@ -1,4 +1,5 @@
 using System;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 namespace tmkoc.melttheice
@@ -25,6 +26,7 @@ namespace tmkoc.melttheice
             {
                 Destroy(gameObject);
             }
+            Screen.orientation = ScreenOrientation.Portrait;
         }
 
         private void OnDestroy()

@@ -372,7 +372,7 @@ namespace tmkoc.melttheice.EditorTools
             l.ice = new[] { Frm(-285, 72, 150), Frm(-95, 72, 150, true), Frm(95, 72, 150, true), Frm(285, 72, 150),
                             Frm(-190, -66, 140), Frm(0, -66, 140, true), Frm(190, -66, 140),
                             Frm(-95, -196, 130), Frm(95, -196, 130) };
-            l.medalTitle = "Workshop Rescue Champion!";
+            l.medalTitle = "";   // no badge after the last level: straight to the win pop-up and the ending story
             l.introFocus = IntroFocus.Combined;
 
             foreach (LevelData d in levels) EditorUtility.SetDirty(d);
@@ -638,7 +638,7 @@ namespace tmkoc.melttheice.EditorTools
 
             AudioSource bgm = new GameObject("BGMSource").AddComponent<AudioSource>();
             bgm.transform.SetParent(r.soundManager.transform, false);
-            bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "bgm_playful.mp3");   // TugOfWar "Chetan Game BGM_115 BPM_C Maj"
+            bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "bgm_arcade.mp3");   // CoinCollect "Coin Collect-BGM" (upbeat arcade loop)
             bgm.loop = true; bgm.playOnAwake = false; bgm.volume = 0.45f;
             AudioSource sfx = new GameObject("SFXSource").AddComponent<AudioSource>();
             sfx.transform.SetParent(r.soundManager.transform, false);

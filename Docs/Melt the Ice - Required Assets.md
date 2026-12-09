@@ -35,7 +35,7 @@ different shape or margin).
 | Glow | 140x140 soft white circle | Ball ember trail, steam, heat bloom, aim cue (tinted in code) | Generated |
 | Aim dot | 22x22 | Aim-cue dots | Generated |
 | Empty ice tile | 70x56 | Melted slot in the progress panel | Generated |
-| Medal(s) | 360x480 | Toy Rescue + Workshop Rescue Champion | Reused: Robot Rescue medal |
+| Medal(s) | 360x480 | Toy Rescue (after level 5 only) | Reused: Robot Rescue medal |
 | Flame | `Generated/flame.png` 128x192 white teardrop | Not used any more (ball flame tongues were removed; the ball now has an orange glow + ember trail) | Generated |
 | Snowflake | `Generated/snowflake.png` 64x64 soft dot | Full-screen snowfall + paddle-hit sparks | Generated |
 | Ring | `Generated/ring.png` 128x128 soft ring | Paddle-hit flash | Generated |

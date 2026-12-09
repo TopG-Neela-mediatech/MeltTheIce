@@ -152,7 +152,7 @@ namespace tmkoc.melttheice
             medal.DOScale(1f, 0.6f).SetEase(Ease.OutBack).SetDelay(0.2f);
             medalTitleRoot.DOScale(1f, 0.45f).SetEase(Ease.OutBack).SetDelay(0.6f);
             GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Cheer);
-            float line = GameManager.Instance.SoundManager.PlayMedal(final);
+            float line = GameManager.Instance.SoundManager.PlayMedal();
             yield return new WaitForSeconds(Mathf.Clamp(line, 2.8f, 6f));
             medalPanel.DOFade(0f, 0.35f);
             yield return new WaitForSeconds(0.4f);

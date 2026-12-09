@@ -246,8 +246,9 @@ namespace tmkoc.melttheice
             GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Confetti);
             LevelData data = levelManager.CurrentLevelData;
             yield return rescue.Play(data.toy);
-            if (!string.IsNullOrEmpty(data.medalTitle))
-                yield return rescue.ShowMedal(data.medalTitle, levelManager.IsLastLevel);
+            // Medal only mid-game (level 5); the last level goes straight to the win pop-up and the ending story.
+            if (!string.IsNullOrEmpty(data.medalTitle) && !levelManager.IsLastLevel)
+                yield return rescue.ShowMedal(data.medalTitle, false);
             flowRoutine = null;
             GameManager.Instance.InvokeLevelWin();
         }

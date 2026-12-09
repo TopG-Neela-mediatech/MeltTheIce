@@ -274,6 +274,7 @@ namespace tmkoc.melttheice
             else if (!paddle.PointerHeld && Time.time - Mathf.Max(paddle.LastInteractTime, watchStart) >= idleSeconds)
             {
                 ShowHand();
+                GameManager.Instance.SoundManager.PlayIdle();   // "Swipe the paddle to melt the ice!" (never cuts a line)
             }
         }
     }

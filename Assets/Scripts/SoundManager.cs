@@ -48,6 +48,7 @@ namespace tmkoc.melttheice
         private readonly VoiceThrottle missThrottle = new VoiceThrottle(2, 8f);
         private readonly VoiceThrottle cueThrottle = new VoiceThrottle(1, 12f);
         private readonly VoiceThrottle latchThrottle = new VoiceThrottle(1, 3f);
+        private readonly VoiceThrottle idleThrottle = new VoiceThrottle(1, 15f);
         private readonly List<int> sfxMatches = new List<int>();
         private readonly Dictionary<SfxType, int> lastSfx = new Dictionary<SfxType, int>();
         private readonly Dictionary<SfxType, float> lastSfxTime = new Dictionary<SfxType, float>();
@@ -55,7 +56,7 @@ namespace tmkoc.melttheice
 
         public void ResetThrottles()
         {
-            meltThrottle.Reset(); thickThrottle.Reset(); missThrottle.Reset(); cueThrottle.Reset(); latchThrottle.Reset();
+            meltThrottle.Reset(); thickThrottle.Reset(); missThrottle.Reset(); cueThrottle.Reset(); latchThrottle.Reset(); idleThrottle.Reset();
         }
 
         #region Music + SFX
@@ -148,7 +149,9 @@ namespace tmkoc.melttheice
         public float PlayLatchOpen() => latchThrottle.Due() ? Play(audioMapper.latchOpen) : -1f;
         public float PlayDividerOpen() => Play(audioMapper.dividerOpen);
         public float PlaySwitchExposed() => Play(audioMapper.switchExposed);
-        public float PlayMedal(bool final) => Play(final ? audioMapper.medalChampion : audioMapper.medalToyRescue);
+        public float PlayMedal() => Play(audioMapper.medalToyRescue);
+        // Player hasn't touched the screen for a while (shown with the idle hand hint): "Swipe the paddle to melt the ice!"
+        public float PlayIdle() => idleThrottle.Due() ? PlayIfQuiet(audioMapper.idle) : -1f;
         // Shared Playschool lines (common audio, not in this game's sheet).
         public void PlayTimeUp() { if (Loader != null) Loader.PlaytimesupAudioClip(); }
         #endregion
@@ -172,6 +175,6 @@ namespace tmkoc.melttheice
         public string dividerOpen = "divideropen";
         public string switchExposed = "switchexposed";
         public string medalToyRescue = "medal_toyrescue";
-        public string medalChampion = "medal_champion";
+        public string[] idle = { "idle1", "idle2" };
     }
 }

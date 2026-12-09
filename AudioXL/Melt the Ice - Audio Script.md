@@ -42,7 +42,7 @@ MainCanvas                 Canvas + CanvasScaler (1080x1920, match width) + TabS
     TopBar                 one row at the top of the safe area (just below the notch): PlayschoolBackButton (left),
                            ProgressPanel (centre: toy portrait + ice bar that fills with blue ice as the ice melts),
                            LivesPanel (right: heart + lives, 3 per level, only go down), TimerPanel (hidden: all levels untimed)
-  MedalPanel               Toy Rescue medal (after level 5) / Workshop Rescue Champion (after level 10)
+  MedalPanel               Toy Rescue medal (after level 5 only; no badge after the last level)
   ConfettiLayer            ConfettiBurst: level-won confetti
 StoryCanvas_Root           StoryController: opening story (first launch only) + ending story (after the last rescue), portrait layout
 Scripts
@@ -147,6 +147,13 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | `aimcue1` | "Catch the ball on this side of the paddle to send it to the ice." | Informative |
 | `aimcue2` | "Follow the dots! Hit the ball with the edge of the paddle." | Informative |
 
+### Idle (no touch for about 10 s; plays with the hand hint) - one picked at random, at most every 15 s
+
+| Key | Line | Emotion |
+|---|---|---|
+| `idle1` | "Swipe the paddle to melt the ice!" | Encouraging |
+| `idle2` | "Let's play! Slide the paddle and bounce the ball!" | Cheerful |
+
 ### Latches, doors and switches
 
 | Key | Line | Emotion |
@@ -172,12 +179,11 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | `levellose2` | "Oh no, no hearts left! Try again, the toy is waiting for you!" | Encouraging |
 | `levellose3` | "Uh-oh! That's okay. Let's try to rescue the toy one more time!" | Encouraging |
 
-### Medals
+### Medal (mid-game only; no badge after the last level)
 
 | Key | Line | Emotion |
 |---|---|---|
 | `medal_toyrescue` | "You saved five toys! Here is your Toy Rescue medal!" | Excited |
-| `medal_champion` | "Yayyy! All the toys have been freed!" | Excited |
 
 ### Ending story (after the last rescue; the slide caption in the builder's BuildOutro() is the same text)
 
@@ -204,8 +210,8 @@ Voice direction: a warm, cheerful big-sister / big-brother narrator for ages 3-6
 | `latch1` | A side latch slides open (levels 2, 8, 9) | `IceField.UpdateLatches` -> `PlayLatchOpen()` |
 | `divideropen` | Level 7: front ice melted, the divider slides away (the ball pauses) | `MeltMissionController.DividerRoutine` -> `PlayDividerOpen()` |
 | `switchexposed` | Level 9: a switch's ice cover melts | `IceField.HitIce` -> `PlaySwitchExposed()` |
-| `medal_toyrescue` | After the level 5 rescue, with the Toy Rescue medal | `RescueSequence.ShowMedal` -> `PlayMedal(false)` |
-| `medal_champion` | After the level 10 rescue, with the Workshop Rescue Champion medal | `RescueSequence.ShowMedal` -> `PlayMedal(true)` |
+| `idle1`, `idle2` | No touch for about 10 s during play: the hand hint comes back and one line plays (random; at most every 15 s; never cuts a line that is playing) | `AssistController.Update` -> `PlayIdle()` |
+| `medal_toyrescue` | After the level 5 rescue, with the Toy Rescue medal (no badge after the last level) | `RescueSequence.ShowMedal` -> `PlayMedal()` |
 | `levelwin1`-`levelwin4` | Level won, as the win pop-up opens after the rescue ("Yay! You rescued the toy!", random). Not after the last level (the ending story plays instead) | `LevelManager.OnLevelWin` -> `PlayLevelWin()` |
 | `outro1` | Ending story (one slide) after the last rescue: all the toys are free. Then the game-end panel | `LevelManager.OnLevelWin` -> `StoryController.PlayOutro` -> `PlayOutroSlide(i)` |
 | (shared) times-up | Only if a level is given a `timeLimit` (none are by design) | `LevelManager.TimerRoutine` -> `PlayTimeUp()` |
@@ -243,6 +249,8 @@ miss3
 miss4
 aimcue1
 aimcue2
+idle1
+idle2
 latch1
 divideropen
 switchexposed
@@ -254,7 +262,6 @@ levellose1
 levellose2
 levellose3
 medal_toyrescue
-medal_champion
 outro1
 ```
 
@@ -266,7 +273,7 @@ Placeholder clips borrowed from other Playschool projects are wired now (in `Ass
 
 | Type | When | Placeholder clip (source project) | Suggested final file |
 |---|---|---|---|
-| BGM | Loops from level start | `bgm_playful.mp3` (TugOfWar: Chetan Game BGM 115 BPM, 67 s loop) | `bgm_melttheice_workshop.mp3` (light, playful, cool/wintery) |
+| BGM | Loops from level start | `bgm_arcade.mp3` (CoinCollect: Coin Collect-BGM, upbeat arcade loop) | `bgm_melttheice_workshop.mp3` (light, playful, cool/wintery) |
 | `Click` | (spare UI click) | `sfx_button_click.mp3` (GravityRunner: ButtonClick) | `sfx_ui_click.mp3` |
 | `PaddleBounce` | Ball hits the paddle | `sfx_paddle_bounce.mp3` (TugOfWar: Hit) | `sfx_paddle_bounce_soft.mp3` |
 | `WallTap` | Ball hits a side wall / ceiling / grey wall | `sfx_paddle_bounce.mp3`, quiet | `sfx_wall_tap.mp3` |
